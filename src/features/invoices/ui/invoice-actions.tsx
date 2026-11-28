@@ -189,6 +189,7 @@ export function InvoiceActions({
   const canDuplicate = docType !== "CreditNote";
   const showPdf =
     invoice.status !== "Draft" && invoice.status !== "Cancelled";
+  const showIsdoc = invoice.status !== "Cancelled";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -318,12 +319,20 @@ export function InvoiceActions({
               {t("downloadPdf")}
             </a>
           </Button>
-          <Button type="button" size="sm" variant="ghost" asChild>
-            <a href={isdocDownload} download>
-              Stiahnuť ISDOC
-            </a>
-          </Button>
         </>
+      ) : null}
+      {showIsdoc ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          asChild
+          title="XML e-faktúra (ISDOC) — pre MF / Peppol neskôr"
+        >
+          <a href={isdocDownload} download>
+            {invoice.status === "Draft" ? "ISDOC (náhľad)" : "Stiahnuť ISDOC"}
+          </a>
+        </Button>
       ) : null}
       {pending ? (
         <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">

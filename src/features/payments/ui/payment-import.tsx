@@ -74,6 +74,9 @@ export function PaymentImportPanel() {
     unmatched: t("noInvoice"),
     already_paid: t("alreadyPaid"),
     skipped: t("skipped"),
+    currency_mismatch: t("currencyMismatch"),
+    partial: t("partial"),
+    amount_mismatch: t("amountMismatch"),
   };
 
   const matchedRows = useMemo(
@@ -342,6 +345,16 @@ export function PaymentImportPanel() {
             <Badge variant="outline" className="rounded-[4px] data-num">
               {t("alreadyPaid")} {preview.alreadyPaid}
             </Badge>
+            {(preview.currencyMismatch ?? 0) > 0 ? (
+              <Badge variant="outline" className="rounded-[4px] data-num">
+                {t("currencyMismatch")} {preview.currencyMismatch}
+              </Badge>
+            ) : null}
+            {(preview.partial ?? 0) > 0 ? (
+              <Badge variant="outline" className="rounded-[4px] data-num">
+                {t("partial")} {preview.partial}
+              </Badge>
+            ) : null}
           </div>
 
           <div className="panel overflow-hidden">
@@ -402,11 +415,15 @@ export function PaymentImportPanel() {
                       className={cn(
                         "text-[12px]",
                         row.matchStatus === "matched" && "text-ink",
-                        row.matchStatus === "unmatched" &&
+                        (row.matchStatus === "unmatched" ||
+                          row.matchStatus === "amount_mismatch" ||
+                          row.matchStatus === "already_paid" ||
+                          row.matchStatus === "skipped") &&
                           "text-muted-foreground",
                         row.matchStatus === "ambiguous" && "text-signal",
-                        row.matchStatus === "already_paid" &&
-                          "text-muted-foreground",
+                        (row.matchStatus === "partial" ||
+                          row.matchStatus === "currency_mismatch") &&
+                          "text-signal",
                       )}
                     >
                       {statusLabel[row.matchStatus]}

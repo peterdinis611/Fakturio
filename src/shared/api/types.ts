@@ -1124,7 +1124,10 @@ export type PaymentImportMatchStatus =
   | "ambiguous"
   | "unmatched"
   | "already_paid"
-  | "skipped";
+  | "skipped"
+  | "currency_mismatch"
+  | "partial"
+  | "amount_mismatch";
 
 export type PaymentImportRowResult = {
   lineNumber: number;
@@ -1140,6 +1143,7 @@ export type PaymentImportRowResult = {
   invoiceTotal: number | null;
   invoiceCurrency: string | null;
   message: string | null;
+  paymentCurrency?: string | null;
 };
 
 export type PaymentImportPreviewResponse = {
@@ -1149,6 +1153,8 @@ export type PaymentImportPreviewResponse = {
   unmatched: number;
   alreadyPaid: number;
   skipped: number;
+  currencyMismatch: number;
+  partial: number;
   rows: PaymentImportRowResult[];
 };
 
