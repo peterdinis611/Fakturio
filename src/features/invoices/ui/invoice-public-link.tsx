@@ -80,24 +80,36 @@ export function InvoicePublicLink({ invoiceId, invoiceStatus, initial }: Props) 
         />
       </div>
       {link.enabled && link.token ? (
-        <div className="flex flex-wrap items-center gap-2 border-t border-rule pt-3">
-          <code
-            className={cn(
-              "data-num min-w-0 flex-1 truncate rounded-[4px] bg-raised px-2 py-1.5 text-[12px]",
-            )}
-          >
-            {publicUrl() ?? `/${locale}${link.publicPath ?? `/p/${link.token}`}`}
-          </code>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={pending}
-            onClick={copyUrl}
-          >
-            <Copy className="size-3.5" aria-hidden />
-            {t("copy")}
-          </Button>
+        <div className="space-y-2 border-t border-rule pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <code
+              className={cn(
+                "data-num min-w-0 flex-1 truncate rounded-[4px] bg-raised px-2 py-1.5 text-[12px]",
+              )}
+            >
+              {publicUrl() ?? `/${locale}${link.publicPath ?? `/p/${link.token}`}`}
+            </code>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={pending}
+              onClick={copyUrl}
+            >
+              <Copy className="size-3.5" aria-hidden />
+              {t("copy")}
+            </Button>
+          </div>
+          {link.expiresAt ? (
+            <p className="text-[12px] text-muted-foreground">
+              {t("expires", {
+                date: new Date(link.expiresAt).toLocaleDateString(locale),
+              })}
+              {typeof link.viewCount === "number"
+                ? ` · ${t("views", { count: link.viewCount })}`
+                : null}
+            </p>
+          ) : null}
         </div>
       ) : null}
     </div>

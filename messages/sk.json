@@ -1105,6 +1105,8 @@
     "copied": "Odkaz skopírovaný",
     "copyFailed": "Kopírovanie zlyhalo",
     "saveFailed": "Verejný odkaz sa nepodarilo uložiť",
+    "expires": "Platí do {date}",
+    "views": "{count, plural, one {# zobrazenie} few {# zobrazenia} other {# zobrazení}}",
     "footer": "Fakturio · verejný náhľad dokladu",
     "metaFallback": "Doklad · Fakturio"
   },

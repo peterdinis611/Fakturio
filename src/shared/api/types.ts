@@ -247,6 +247,9 @@ export type PublicLink = {
   enabled: boolean;
   token: string | null;
   publicPath: string | null;
+  expiresAt?: string | null;
+  viewCount?: number;
+  lastViewedAt?: string | null;
 };
 
 export type InvoiceAttachment = {

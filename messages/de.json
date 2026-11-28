@@ -1105,6 +1105,8 @@
     "copied": "Link kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
     "saveFailed": "Öffentlicher Link konnte nicht gespeichert werden",
+    "expires": "Gültig bis {date}",
+    "views": "{count, plural, one {# Aufruf} other {# Aufrufe}}",
     "footer": "Fakturio · öffentliche Dokumentenvorschau",
     "metaFallback": "Dokument · Fakturio"
   },

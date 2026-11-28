@@ -28,6 +28,7 @@ export const setInvoicePublicLinkAction = actionClient
     z.object({
       id: z.string().uuid(),
       enabled: z.boolean(),
+      expiresInDays: z.number().int().min(1).max(365).optional(),
     }),
   )
   .action(async ({ parsedInput }) => {
@@ -36,7 +37,10 @@ export const setInvoicePublicLinkAction = actionClient
         `/api/invoices/${parsedInput.id}/public-link`,
         {
           method: "PUT",
-          body: { enabled: parsedInput.enabled },
+          body: {
+            enabled: parsedInput.enabled,
+            expiresInDays: parsedInput.expiresInDays ?? (parsedInput.enabled ? 90 : null),
+          },
         },
       );
       revalidatePath(`/invoices/${parsedInput.id}`);

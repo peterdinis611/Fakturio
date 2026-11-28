@@ -1105,6 +1105,8 @@
     "copied": "Link copied",
     "copyFailed": "Copy failed",
     "saveFailed": "Could not save the public link",
+    "expires": "Expires {date}",
+    "views": "{count, plural, one {# view} other {# views}}",
     "footer": "Fakturio · public document preview",
     "metaFallback": "Document · Fakturio"
   },
