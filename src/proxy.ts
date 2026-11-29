@@ -33,6 +33,7 @@ function isPublicPath(path: string) {
     path.startsWith("/privacy") ||
     path.startsWith("/terms") ||
     path.startsWith("/support") ||
+    path.startsWith("/invite") ||
     path.startsWith("/p") ||
     path.startsWith("/api")
   );

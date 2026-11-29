@@ -1173,6 +1173,30 @@ export type CompanyMembership = {
   isOwner: boolean;
 };
 
+export type CompanyInvite = {
+  id: string;
+  email: string;
+  role: string;
+  createdAt: string;
+  expiresAt: string;
+  acceptedAt: string | null;
+  acceptPath: string | null;
+};
+
+export type CompanyInvitePreview = {
+  companyName: string;
+  email: string;
+  role: string;
+  expiresAt: string;
+  expired: boolean;
+  alreadyAccepted: boolean;
+  userExists: boolean;
+};
+
+export type RevokeAllPublicLinksResult = {
+  revokedCount: number;
+};
+
 export type PaymentImportMatchStatus =
   | "matched"
   | "ambiguous"

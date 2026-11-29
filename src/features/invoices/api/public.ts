@@ -2,11 +2,15 @@
 
 import { cache } from "react";
 import { apiFetch } from "@/shared/api/client";
-import type { PublicInvoice, PublicLink } from "@/shared/api/types";
+import type {
+  PublicInvoice,
+  PublicLink,
+  RevokeAllPublicLinksResult,
+} from "@/shared/api/types";
 import { ActionError, actionClient } from "@/shared/lib/safe-action";
 import { isApiError } from "@/shared/api/errors";
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export const getPublicInvoice = cache(
   async (token: string): Promise<PublicInvoice> => {
@@ -66,3 +70,19 @@ export const rotateInvoicePublicLinkAction = actionClient
       throw error;
     }
   });
+
+export const revokeAllPublicLinksAction = actionClient.action(async () => {
+  try {
+    const data = await apiFetch<RevokeAllPublicLinksResult>(
+      "/api/invoices/public-links/revoke-all",
+      { method: "POST" },
+    );
+    revalidateTag("invoices", "max");
+    revalidatePath("/invoices");
+    revalidatePath("/settings/company");
+    return data;
+  } catch (error) {
+    if (isApiError(error)) throw new ActionError(error.message);
+    throw error;
+  }
+});

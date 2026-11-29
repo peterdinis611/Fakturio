@@ -1,6 +1,10 @@
 import { getTranslations } from "next-intl/server";
+import { listCompanies } from "@/features/auth/api/auth";
 import { getCompany } from "@/features/company/api/company";
+import { listCompanyInvites } from "@/features/company/api/invites";
 import { CompanyForm } from "@/features/company/ui/company-form";
+import { TeamInvitesPanel } from "@/features/company/ui/team-invites-panel";
+import { RevokePublicLinksPanel } from "@/features/invoices/ui/revoke-public-links-panel";
 import { Badge } from "@/shared/ui/badge";
 import { Progress } from "@/shared/ui/progress";
 import { cn } from "@/shared/lib/utils";
@@ -12,9 +16,16 @@ export async function generateMetadata() {
 
 export default async function CompanySettingsPage() {
   const t = await getTranslations("Company");
-  const company = await getCompany();
+  const [company, companies, invites] = await Promise.all([
+    getCompany(),
+    listCompanies(),
+    listCompanyInvites(),
+  ]);
   const c = company.completeness;
   const missing = c.items.filter((i) => i.isRequired && !i.isComplete);
+  const membership = companies.find((m) => m.companyId === company.id);
+  const canManageInvites =
+    Boolean(membership?.isOwner) || membership?.role === "Admin";
 
   return (
     <div className="space-y-4">
@@ -61,6 +72,10 @@ export default async function CompanySettingsPage() {
       </div>
 
       <CompanyForm initial={company} mode="settings" />
+
+      <TeamInvitesPanel initial={invites} canManage={canManageInvites} />
+
+      <RevokePublicLinksPanel />
     </div>
   );
 }

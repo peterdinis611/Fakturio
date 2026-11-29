@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { loginAsDemo } from "./helpers";
 
 /**
  * Smoke: sign-in → invoices → export affordance.
@@ -7,20 +8,7 @@ import { expect, test } from "@playwright/test";
  */
 test.describe("smoke", () => {
   test("login → invoices → export link", async ({ page }) => {
-    await page.goto("/sk/sign-in");
-
-    const demo = page.getByRole("button", { name: /demo|ukážka|vzor/i });
-    if (await demo.isVisible().catch(() => false)) {
-      await demo.click();
-    } else {
-      await page.getByLabel(/e-?mail/i).fill("demo@fakturio.sk");
-      await page.getByLabel(/heslo|password/i).fill("Demo123!");
-      await page.getByRole("button", { name: /prihlásiť|sign in|anmelden|přihlásit/i }).click();
-    }
-
-    await page.waitForURL(/\/(sk|en|cs|de)\/(dashboard|invoices)/, {
-      timeout: 30_000,
-    });
+    await loginAsDemo(page);
 
     await page.goto("/sk/invoices");
     await expect(page.getByRole("heading").first()).toBeVisible({
