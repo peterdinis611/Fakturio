@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   BarChart3,
   BookOpen,
+  Briefcase,
   FileText,
   LayoutDashboard,
   Menu,
@@ -25,9 +26,11 @@ import { useTranslations } from "next-intl";
 import { NotificationBell } from "@/features/notifications/ui/notification-bell";
 import { NavLink } from "@/widgets/app-shell/nav-link";
 import { SidebarAccount } from "@/widgets/app-shell/sidebar-account";
+import { CompanySwitcher } from "@/widgets/app-shell/company-switcher";
 import { BrandLockup } from "@/shared/brand/brand-lockup";
 import { LocaleSwitcher } from "@/shared/i18n/ui/locale-switcher";
 import { Link, usePathname } from "@/i18n/navigation";
+import type { CompanyMembership } from "@/shared/api/types";
 import { cn } from "@/shared/lib/utils";
 
 const navKeys = [
@@ -38,6 +41,7 @@ const navKeys = [
   { href: "/services", key: "services", icon: BookOpen },
   { href: "/recurring", key: "recurring", icon: Repeat },
   { href: "/notes", key: "notes", icon: NotebookPen },
+  { href: "/resume", key: "resume", icon: Briefcase },
   { href: "/payments/import", key: "payments", icon: Wallet },
   { href: "/reminders", key: "reminders", icon: Bell },
   { href: "/logs", key: "logs", icon: ScrollText },
@@ -103,26 +107,34 @@ function NavLinks({
 
 function BrandHeader({
   companyName,
+  activeCompanyId,
+  companies,
   showBell = true,
 }: {
   companyName?: string;
+  activeCompanyId?: string;
+  companies: CompanyMembership[];
   /** False in the mobile drawer — sticky header already has a bell. */
   showBell?: boolean;
 }) {
   return (
     <div className="border-b border-sidebar-border px-3 py-3.5" data-tour="brand">
       <div className="flex items-center gap-2">
-        <Link
-          href="/dashboard"
-          className="min-w-0 flex-1 overflow-hidden rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ink/25"
-        >
-          <BrandLockup markSize="md" markVariant="solid" />
-          {companyName ? (
-            <p className="mt-1.5 truncate pl-[1.95rem] text-[11px] leading-snug text-muted-foreground">
-              {companyName}
-            </p>
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <Link
+            href="/dashboard"
+            className="block rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ink/25"
+          >
+            <BrandLockup markSize="md" markVariant="solid" />
+          </Link>
+          {companyName || companies.length > 0 ? (
+            <CompanySwitcher
+              companyName={companyName}
+              activeCompanyId={activeCompanyId}
+              companies={companies}
+            />
           ) : null}
-        </Link>
+        </div>
         <div className="flex shrink-0 items-center gap-1">
           <LocaleSwitcher trigger="icon" align="end" side="bottom" />
           {showBell ? <NotificationBell /> : null}
@@ -134,10 +146,14 @@ function BrandHeader({
 
 export function AppSidebar({
   companyName,
+  activeCompanyId,
+  companies = [],
   userEmail,
   isAdmin,
 }: {
   companyName?: string;
+  activeCompanyId?: string;
+  companies?: CompanyMembership[];
   userEmail?: string | null;
   isAdmin?: boolean;
 }) {
@@ -193,7 +209,12 @@ export function AppSidebar({
               exit={{ x: -20 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
-              <BrandHeader companyName={companyName} showBell={false} />
+              <BrandHeader
+                companyName={companyName}
+                activeCompanyId={activeCompanyId}
+                companies={companies}
+                showBell={false}
+              />
               <NavLinks
                 pathname={pathname}
                 onNavigate={() => setOpen(false)}
@@ -208,7 +229,11 @@ export function AppSidebar({
       </AnimatePresence>
 
       <aside className="sticky top-0 hidden h-svh w-[var(--sidebar-width)] shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
-        <BrandHeader companyName={companyName} />
+        <BrandHeader
+          companyName={companyName}
+          activeCompanyId={activeCompanyId}
+          companies={companies}
+        />
         <NavLinks pathname={pathname} isAdmin={isAdmin} />
         <div className="mt-auto">
           <SidebarAccount email={userEmail} />

@@ -1,6 +1,6 @@
 import { getLocale } from "next-intl/server";
 import { getCompanyStatus, getCompanySummary } from "@/features/company/api/company";
-import { getCurrentUser } from "@/features/auth/api/auth";
+import { getCurrentUser, listCompanies } from "@/features/auth/api/auth";
 import { AppSidebar } from "@/widgets/app-shell/app-sidebar";
 import { CompanyBanner } from "@/widgets/app-shell/company-banner";
 import { ConnectivityBanner } from "@/widgets/app-shell/connectivity-banner";
@@ -26,11 +26,12 @@ export default async function AppLayout({
 }) {
   const locale = await getLocale();
 
-  const [user, summary, status, skipped] = await Promise.all([
+  const [user, summary, status, skipped, companies] = await Promise.all([
     getCurrentUser(),
     getCompanySummary().catch(() => null),
     getCompanyStatus().catch(() => null),
     isOnboardingSkipped(),
+    listCompanies(),
   ]);
 
   if (!user) {
@@ -49,6 +50,8 @@ export default async function AppLayout({
         <ScrollRestoration />
         <AppSidebar
           companyName={summary?.name || undefined}
+          activeCompanyId={summary?.id}
+          companies={companies}
           userEmail={user!.email}
           isAdmin={Boolean(user!.isAdmin)}
         />

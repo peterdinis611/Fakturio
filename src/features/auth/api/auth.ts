@@ -6,7 +6,11 @@ import { cache } from "react";
 import { z } from "zod";
 import { apiFetch } from "@/shared/api/client";
 import { isApiError } from "@/shared/api/errors";
-import type { AppUser, AuthResponse } from "@/shared/api/types";
+import type {
+  AppUser,
+  AuthResponse,
+  CompanyMembership,
+} from "@/shared/api/types";
 import {
   clearAccessToken,
   getAccessToken,
@@ -108,6 +112,21 @@ export async function logoutAction(): Promise<void> {
   revalidatePath("/", "layout");
 }
 
+function revalidateTenantCaches() {
+  revalidateTag("auth-user", "max");
+  revalidateTag("company", "max");
+  revalidateTag("invoices", "max");
+  revalidateTag("customers", "max");
+  revalidateTag("reports", "max");
+  revalidateTag("recurring", "max");
+  revalidateTag("notes", "max");
+  revalidateTag("services", "max");
+  revalidateTag("audit-logs", "max");
+  revalidateTag("reminders", "max");
+  revalidateTag("notifications", "max");
+  revalidatePath("/", "layout");
+}
+
 /** Per-request dedupe + short HTTP cache — layout used to hit /me on every nav. */
 export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
   const token = await getAccessToken();
@@ -122,3 +141,40 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
     return null;
   }
 });
+
+export const listCompanies = cache(async (): Promise<CompanyMembership[]> => {
+  const token = await getAccessToken();
+  if (!token) return [];
+
+  try {
+    return await apiFetch<CompanyMembership[]>("/api/auth/companies", {
+      next: { tags: ["auth-user", "company"], revalidate: 60 },
+    });
+  } catch {
+    return [];
+  }
+});
+
+export const switchCompanyAction = actionClient
+  .inputSchema(
+    z.object({
+      companyId: z.string().uuid(),
+    }),
+  )
+  .action(async ({ parsedInput }) => {
+    try {
+      const data = await apiFetch<AuthResponse>("/api/auth/switch-company", {
+        method: "POST",
+        body: { companyId: parsedInput.companyId },
+        cache: "no-store",
+      });
+      await persistSession(data);
+      revalidateTenantCaches();
+      return {
+        activeCompanyId: data.activeCompanyId ?? parsedInput.companyId,
+        user: data.user,
+      };
+    } catch (error) {
+      await mapAuthApiError(error);
+    }
+  });

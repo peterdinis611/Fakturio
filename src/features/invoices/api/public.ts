@@ -50,3 +50,19 @@ export const setInvoicePublicLinkAction = actionClient
       throw error;
     }
   });
+
+export const rotateInvoicePublicLinkAction = actionClient
+  .inputSchema(z.object({ id: z.string().uuid() }))
+  .action(async ({ parsedInput }) => {
+    try {
+      const data = await apiFetch<PublicLink>(
+        `/api/invoices/${parsedInput.id}/public-link/rotate`,
+        { method: "POST" },
+      );
+      revalidatePath(`/invoices/${parsedInput.id}`);
+      return data;
+    } catch (error) {
+      if (isApiError(error)) throw new ActionError(error.message);
+      throw error;
+    }
+  });

@@ -3,11 +3,13 @@
 import { useMemo, useState, useTransition } from "react";
 import { FileSpreadsheet, PencilLine } from "@/shared/icons";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { toast } from "@/shared/toast";
 import {
   confirmPaymentImportAction,
   previewFioPaymentImportAction,
   previewPaymentImportAction,
+  previewPsd2PaymentImportAction,
 } from "@/features/payments/api/payments";
 import { CsvUploader } from "@/features/payments/ui/csv-uploader";
 import { CsvEditorDialog } from "@/widgets/preview/csv-editor-dialog";
@@ -57,6 +59,8 @@ export function PaymentImportPanel() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [fioFrom, setFioFrom] = useState(defaultFioFrom);
   const [fioTo, setFioTo] = useState(todayIso);
+  const [psd2From, setPsd2From] = useState(defaultFioFrom);
+  const [psd2To, setPsd2To] = useState(todayIso);
   const [preview, setPreview] = useState<PaymentImportPreviewResponse | null>(
     null,
   );
@@ -100,6 +104,21 @@ export function PaymentImportPanel() {
   function runFioPreview() {
     startTransition(async () => {
       const result = await previewFioPaymentImportAction({ from: fioFrom, to: fioTo });
+      if (!result?.data) {
+        toast.error(actionErrorMessage(result ?? {}) ?? t("previewFailed"));
+        return;
+      }
+      applyPreview(result.data);
+      toast.success(t("preview"));
+    });
+  }
+
+  function runPsd2Preview() {
+    startTransition(async () => {
+      const result = await previewPsd2PaymentImportAction({
+        from: psd2From,
+        to: psd2To,
+      });
       if (!result?.data) {
         toast.error(actionErrorMessage(result ?? {}) ?? t("previewFailed"));
         return;
@@ -217,6 +236,51 @@ export function PaymentImportPanel() {
         <CardFooter className="justify-end border-t border-rule bg-raised/20">
           <Button type="button" disabled={pending} onClick={runFioPreview}>
             {t("fioPreview")}
+          </Button>
+        </CardFooter>
+      </Card>
+
+      <Card size="sm" className="rounded-[6px] bg-surface ring-border">
+        <CardHeader className="border-b border-rule pb-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <CardTitle className="text-[15px]">{t("psd2Title")}</CardTitle>
+              <CardDescription className="mt-1 max-w-xl">
+                {t("psd2Description")}
+              </CardDescription>
+            </div>
+            <Badge variant="outline" className="rounded-[4px] text-[10px]">
+              PSD2
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-4 pt-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="psd2-from">{t("psd2From")}</Label>
+            <Input
+              id="psd2-from"
+              type="date"
+              className="data-num"
+              value={psd2From}
+              disabled={pending}
+              onChange={(e) => setPsd2From(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="psd2-to">{t("psd2To")}</Label>
+            <Input
+              id="psd2-to"
+              type="date"
+              className="data-num"
+              value={psd2To}
+              disabled={pending}
+              onChange={(e) => setPsd2To(e.target.value)}
+            />
+          </div>
+        </CardContent>
+        <CardFooter className="justify-end border-t border-rule bg-raised/20">
+          <Button type="button" disabled={pending} onClick={runPsd2Preview}>
+            {t("psd2Preview")}
           </Button>
         </CardFooter>
       </Card>
@@ -355,6 +419,15 @@ export function PaymentImportPanel() {
                 {t("partial")} {preview.partial}
               </Badge>
             ) : null}
+            {preview.rows.some((r) => r.matchStatus === "amount_mismatch") ? (
+              <Badge variant="outline" className="rounded-[4px] data-num">
+                {t("amountMismatch")}{" "}
+                {
+                  preview.rows.filter((r) => r.matchStatus === "amount_mismatch")
+                    .length
+                }
+              </Badge>
+            ) : null}
           </div>
 
           <div className="panel overflow-hidden">
@@ -403,13 +476,31 @@ export function PaymentImportPanel() {
                       {row.amount != null
                         ? formatMoney(
                             row.amount,
-                            row.invoiceCurrency ?? "EUR",
+                            row.paymentCurrency ??
+                              row.invoiceCurrency ??
+                              "EUR",
                             locale,
                           )
                         : "—"}
+                      {row.matchStatus === "currency_mismatch" &&
+                      row.paymentCurrency &&
+                      row.invoiceCurrency ? (
+                        <span className="mt-0.5 block text-[10px] text-signal">
+                          {row.paymentCurrency} → {row.invoiceCurrency}
+                        </span>
+                      ) : null}
                     </span>
                     <span className="font-medium">
-                      {row.invoiceNumber ?? "—"}
+                      {row.invoiceId && row.invoiceNumber ? (
+                        <Link
+                          href={`/invoices/${row.invoiceId}`}
+                          className="underline-offset-2 hover:underline"
+                        >
+                          {row.invoiceNumber}
+                        </Link>
+                      ) : (
+                        (row.invoiceNumber ?? "—")
+                      )}
                     </span>
                     <span
                       className={cn(

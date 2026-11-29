@@ -23,6 +23,7 @@ import type {
   SkObchodnyVestnik,
   EmailTypoHint,
   PeppolLookup,
+  PeppolSendResponse,
   BankCodeLookup,
   BankCodeList,
   EuVatRates,
@@ -413,6 +414,47 @@ export const lookupPeppolAction = actionClient
     } catch (error) {
       if (isApiError(error)) throw new ActionError(error.message || "Peppol lookup zlyhal.");
       throw new ActionError("Peppol lookup zlyhal.");
+    }
+  });
+
+export const sendPeppolAction = actionClient
+  .inputSchema(
+    z.object({
+      invoiceId: z.string().uuid(),
+      participantId: z.string().trim().optional(),
+    }),
+  )
+  .action(async ({ parsedInput }) => {
+    try {
+      const data = await apiFetch<PeppolSendResponse>(
+        "/api/integrations/peppol/send",
+        {
+          method: "POST",
+          body: {
+            invoiceId: parsedInput.invoiceId,
+            ...(parsedInput.participantId
+              ? { participantId: parsedInput.participantId }
+              : {}),
+          },
+          cache: "no-store",
+        },
+      );
+      return { ok: true as const, notImplemented: false as const, data };
+    } catch (error) {
+      if (isApiError(error) && error.status === 501) {
+        return {
+          ok: false as const,
+          notImplemented: true as const,
+          message: error.message,
+        };
+      }
+      if (isApiError(error)) {
+        throw new ActionError(error.message || "Peppol odoslanie zlyhalo.", {
+          status: error.status,
+          code: error.problem.code,
+        });
+      }
+      throw new ActionError("Peppol odoslanie zlyhalo.");
     }
   });
 

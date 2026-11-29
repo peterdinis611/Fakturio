@@ -32,6 +32,28 @@ export const previewFioPaymentImportAction = actionClient
     }
   });
 
+export const previewPsd2PaymentImportAction = actionClient
+  .inputSchema(
+    z.object({
+      from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Neplatný dátum od"),
+      to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Neplatný dátum do"),
+    }),
+  )
+  .action(async ({ parsedInput }) => {
+    try {
+      return await apiFetch<PaymentImportPreviewResponse>(
+        "/api/payments/import/psd2/preview",
+        {
+          method: "GET",
+          searchParams: { from: parsedInput.from, to: parsedInput.to },
+        },
+      );
+    } catch (error) {
+      if (isApiError(error)) throw new ActionError(error.message);
+      throw error;
+    }
+  });
+
 export const previewPaymentImportAction = actionClient
   .inputSchema(z.object({ csvText: z.string().min(1, "CSV je povinné") }))
   .action(async ({ parsedInput }) => {

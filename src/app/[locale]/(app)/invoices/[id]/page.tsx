@@ -7,6 +7,7 @@ import { InvoiceAttachments } from "@/features/invoices/ui/invoice-attachments";
 import { InvoicePublicLink } from "@/features/invoices/ui/invoice-public-link";
 import { listInvoiceAttachments } from "@/features/invoices/api/attachments";
 import { getInvoicePublicLink } from "@/features/invoices/api/public";
+import { PeppolSendButton } from "@/features/integrations/ui/peppol-send-button";
 import { getEmailStatus } from "@/features/emails/api/emails";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import { Button } from "@/shared/ui/button";
@@ -410,11 +411,14 @@ export default async function InvoiceDetailPage({
         <div className="mt-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-[16px] font-medium text-ink">{t("documents")}</h2>
-            <Button asChild variant="outline" size="sm">
-              <a href={`/api/isdoc/${invoice.id}?disposition=attachment`} download>
-                ISDOC
-              </a>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button asChild variant="outline" size="sm">
+                <a href={`/api/isdoc/${invoice.id}?disposition=attachment`} download>
+                  ISDOC
+                </a>
+              </Button>
+              <PeppolSendButton invoiceId={invoice.id} />
+            </div>
           </div>
           <iframe
             title={`PDF ${invoice.number}`}
