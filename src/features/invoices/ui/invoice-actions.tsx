@@ -17,7 +17,7 @@ import {
 import { SendInvoiceEmailDialog } from "@/features/emails/ui/send-invoice-email-dialog";
 import type { Invoice } from "@/shared/api/types";
 import { actionErrorMessage } from "@/shared/lib/action-utils";
-import { cancelSchema } from "@/entities/invoice/model/schema";
+import { createCancelSchema } from "@/entities/invoice/model/schema";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -60,7 +60,7 @@ export function InvoiceActions({
     startTransition(async () => {
       const result = await action();
       if (!result?.data) {
-        toast.error(actionErrorMessage(result ?? {}) ?? "Operácia zlyhala");
+        toast.error(actionErrorMessage(result ?? {}) ?? t("operationFailed"));
         return;
       }
       toast.success(success);
@@ -69,13 +69,13 @@ export function InvoiceActions({
   }
 
   function handleIssue() {
-    run(() => issueInvoiceAction({ id: invoice.id }), "Doklad bol vystavený");
+    run(() => issueInvoiceAction({ id: invoice.id }), t("issued"));
   }
 
   function handleMarkPaid() {
     run(
       () => markPaidAction({ id: invoice.id }),
-      "Doklad bol označený ako zaplatený",
+      t("markedPaid"),
     );
   }
 
@@ -83,26 +83,24 @@ export function InvoiceActions({
     startTransition(async () => {
       const result = await duplicateInvoiceAction({ id: invoice.id });
       if (!result?.data) {
-        toast.error(actionErrorMessage(result ?? {}) ?? "Duplikácia zlyhala");
+        toast.error(actionErrorMessage(result ?? {}) ?? t("duplicateFailed"));
         return;
       }
-      toast.success("Doklad bol duplikovaný");
+      toast.success(t("duplicated"));
       router.push(`/invoices/${result.data.id}`);
     });
   }
 
   function handleCreditNote() {
     if (
-      !window.confirm(
-        `Vytvoriť dobropis k faktúre ${invoice.number}? Skopírujú sa položky a vystaví sa nový doklad (DOB…).`,
-      )
+      !window.confirm(t("creditConfirm", { number: invoice.number }))
     ) {
       return;
     }
     startTransition(async () => {
       const result = await createCreditNoteAction({ id: invoice.id });
       if (!result?.data) {
-        toast.error(actionErrorMessage(result ?? {}) ?? "Dobropis zlyhal");
+        toast.error(actionErrorMessage(result ?? {}) ?? t("creditFailed"));
         return;
       }
       toast.success(t("creditCreated"));
@@ -112,9 +110,7 @@ export function InvoiceActions({
 
   function handleFinalizeProforma() {
     if (
-      !window.confirm(
-        `Vystaviť daňový doklad zo zálohovej ${invoice.number}?`,
-      )
+      !window.confirm(t("finalizeConfirm", { number: invoice.number }))
     ) {
       return;
     }
@@ -122,11 +118,11 @@ export function InvoiceActions({
       const result = await finalizeProformaAction({ id: invoice.id });
       if (!result?.data) {
         toast.error(
-          actionErrorMessage(result ?? {}) ?? "Vystavenie faktúry zlyhalo",
+          actionErrorMessage(result ?? {}) ?? t("finalizeFailed"),
         );
         return;
       }
-      toast.success("Faktúra bola vystavená zo zálohovej");
+      toast.success(t("finalized"));
       router.push(`/invoices/${result.data.id}`);
     });
   }
@@ -136,18 +132,21 @@ export function InvoiceActions({
     startTransition(async () => {
       const result = await deleteInvoiceAction({ id: invoice.id });
       if (!result?.data) {
-        toast.error(actionErrorMessage(result ?? {}) ?? "Zmazanie zlyhalo");
+        toast.error(actionErrorMessage(result ?? {}) ?? t("deleteFailed"));
         return;
       }
-      toast.success("Koncept bol zmazaný");
+      toast.success(t("deleted"));
       router.push("/invoices");
     });
   }
 
   function handleCancel() {
-    const parsed = cancelSchema.safeParse({ reason: cancelReason });
+    const parsed = createCancelSchema({
+      min: t("cancelMin"),
+      max: t("cancelMax"),
+    }).safeParse({ reason: cancelReason });
     if (!parsed.success) {
-      setCancelError(parsed.error.issues[0]?.message ?? "Neplatný dôvod");
+      setCancelError(parsed.error.issues[0]?.message ?? t("invalidReason"));
       return;
     }
     setCancelError(null);
@@ -158,10 +157,10 @@ export function InvoiceActions({
         reason: parsed.data.reason,
       });
       if (!result?.data) {
-        toast.error(actionErrorMessage(result ?? {}) ?? "Zrušenie zlyhalo");
+        toast.error(actionErrorMessage(result ?? {}) ?? t("cancelFailed"));
         return;
       }
-      toast.success("Doklad bol zrušený");
+      toast.success(t("cancelled"));
       setCancelOpen(false);
       setCancelReason("");
       router.refresh();
@@ -219,7 +218,7 @@ export function InvoiceActions({
           disabled={pending}
           onClick={handleCreditNote}
         >
-          Dobropis
+          {t("creditNote")}
         </Button>
       ) : null}
 
@@ -231,7 +230,7 @@ export function InvoiceActions({
           disabled={pending}
           onClick={handleFinalizeProforma}
         >
-          Daňový doklad
+          {t("taxDocument")}
         </Button>
       ) : null}
 
@@ -246,11 +245,11 @@ export function InvoiceActions({
             <DialogHeader>
               <DialogTitle>{t("cancelDoc")}</DialogTitle>
               <DialogDescription>
-                Uveď dôvod zrušenia dokladu {invoice.number}.
+                {t("cancelReasonLead", { number: invoice.number })}
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cancel-reason">Dôvod</Label>
+              <Label htmlFor="cancel-reason">{t("reason")}</Label>
               <Input
                 id="cancel-reason"
                 value={cancelReason}
@@ -258,7 +257,7 @@ export function InvoiceActions({
                   setCancelReason(e.target.value);
                   if (cancelError) setCancelError(null);
                 }}
-                placeholder="Napr. chybné údaje"
+                placeholder={t("reasonPlaceholder")}
                 aria-invalid={!!cancelError}
               />
               {cancelError ? (
@@ -272,7 +271,7 @@ export function InvoiceActions({
                 disabled={pending}
                 onClick={handleCancel}
               >
-                Potvrdiť zrušenie
+                {t("confirmCancel")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -287,7 +286,7 @@ export function InvoiceActions({
           disabled={pending}
           onClick={handleDuplicate}
         >
-          Duplikovať
+          {t("duplicate")}
         </Button>
       ) : null}
 
@@ -299,7 +298,7 @@ export function InvoiceActions({
           disabled={pending}
           onClick={handleDelete}
         >
-          Zmazať
+          {t("delete")}
         </Button>
       ) : null}
 
@@ -311,7 +310,7 @@ export function InvoiceActions({
           />
           <Button type="button" size="sm" variant="ghost" asChild>
             <Link href={pdfInline} target="_blank" rel="noopener noreferrer">
-              Náhľad PDF · QR
+              {t("pdfPreview")}
             </Link>
           </Button>
           <Button type="button" size="sm" variant="ghost" asChild>
@@ -327,17 +326,17 @@ export function InvoiceActions({
           size="sm"
           variant="ghost"
           asChild
-          title="XML e-faktúra (ISDOC) — pre MF / Peppol neskôr"
+          title={t("isdocTitle")}
         >
           <a href={isdocDownload} download>
-            {invoice.status === "Draft" ? "ISDOC (náhľad)" : "Stiahnuť ISDOC"}
+            {invoice.status === "Draft" ? t("isdocPreview") : t("isdocDownload")}
           </a>
         </Button>
       ) : null}
       {pending ? (
         <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
-          <Spinner size="sm" label="Prebieha" />
-          Prebieha…
+          <Spinner size="sm" label={t("pending")} />
+          {t("pending")}…
         </span>
       ) : null}
     </div>

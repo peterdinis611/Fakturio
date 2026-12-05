@@ -8,20 +8,18 @@ import { useEffect, useRef } from "react";
  */
 export function useUnsavedChanges(when: boolean, message: string) {
   const bypass = useRef(false);
-  const whenRef = useRef(when);
-  const messageRef = useRef(message);
-  whenRef.current = when;
-  messageRef.current = message;
 
   useEffect(() => {
+    if (!when) return;
+
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!whenRef.current || bypass.current) return;
+      if (bypass.current) return;
       event.preventDefault();
-      event.returnValue = messageRef.current;
+      event.returnValue = message;
     };
 
     const onClick = (event: MouseEvent) => {
-      if (!whenRef.current || bypass.current) return;
+      if (bypass.current) return;
       if (event.defaultPrevented) return;
       if (
         event.button !== 0 ||
@@ -54,7 +52,7 @@ export function useUnsavedChanges(when: boolean, message: string) {
       ) {
         return;
       }
-      if (window.confirm(messageRef.current)) {
+      if (window.confirm(message)) {
         bypass.current = true;
         return;
       }
@@ -68,7 +66,7 @@ export function useUnsavedChanges(when: boolean, message: string) {
       window.removeEventListener("beforeunload", onBeforeUnload);
       document.removeEventListener("click", onClick, true);
     };
-  }, []);
+  }, [when, message]);
 
   return {
     allowLeave() {

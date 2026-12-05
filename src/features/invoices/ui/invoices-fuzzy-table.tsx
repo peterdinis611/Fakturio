@@ -9,6 +9,7 @@ import {
   useReactTable,
   type ColumnDef,
   type ColumnFiltersState,
+  type RowSelectionState,
   type SortingState,
   type VisibilityState,
 } from "@tanstack/react-table";
@@ -49,6 +50,7 @@ import { DataTableFacetFilter } from "@/shared/ui/data-table/facet-filter";
 import { dataTablePaginationLabels } from "@/shared/ui/data-table/labels";
 import { DataTablePagination } from "@/shared/ui/data-table/pagination";
 import { DataTableViewOptions } from "@/shared/ui/data-table/view-options";
+import { InvoiceBulkBar } from "@/features/invoices/ui/invoice-bulk-bar";
 
 const STATUSES: InvoiceStatus[] = [
   "Draft",
@@ -98,7 +100,7 @@ export function InvoicesFuzzyTable({
   ]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = useState({});
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const fuzzyItems = useFuzzySearch(items, query, {
     keys: fuzzyKeys.invoice,
@@ -323,6 +325,11 @@ export function InvoicesFuzzyTable({
     [filteredRows],
   );
   const currency = filteredRows[0]?.original.currency ?? "EUR";
+  const selectedItems = useMemo(
+    () => fuzzyItems.filter((item) => rowSelection[item.id]),
+    [fuzzyItems, rowSelection],
+  );
+  const showBulk = !newHref.startsWith("/expenses");
 
   const hasClientFilters =
     statusFilter.length > 0 ||
@@ -423,6 +430,13 @@ export function InvoicesFuzzyTable({
           columnsLabel={td("toggleColumns")}
         />
       </div>
+
+      {showBulk ? (
+        <InvoiceBulkBar
+          items={selectedItems}
+          onClear={() => setRowSelection({})}
+        />
+      ) : null}
 
       {truncated ? (
         <p className="mb-3 text-[12px] text-muted-foreground">

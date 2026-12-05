@@ -15,7 +15,7 @@ export function NewInvoiceNeedsCustomer() {
     <div className="space-y-4">
       <EmptyState
         title={t("gateTitle")}
-        description="Faktúra potrebuje odberateľa: vytvor ho tu a pokračuj vo faktúre."
+        description={t("gateBody")}
       />
       <CreateCustomerDialog
         trigger={<Button type="button">{t("gateCta")}</Button>}

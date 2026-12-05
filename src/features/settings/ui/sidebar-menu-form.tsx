@@ -8,6 +8,7 @@ import { HTML5Backend } from "react-dnd-html5-backend";
 import { NAV_CATALOG } from "@/shared/sidebar/nav-catalog";
 import {
   editableNavKeys,
+  groupVisibleNav,
   isDefaultSidebarLayout,
   isPinnedNavKey,
   type NavItemKey,
@@ -29,6 +30,7 @@ const DND_TYPE = "fakturio/sidebar-nav";
 type DragItem = {
   key: NavItemKey;
   index: number;
+  group: "work" | "more";
 };
 
 function lineNo(index: number) {
@@ -38,6 +40,7 @@ function lineNo(index: number) {
 function MenuRow({
   navKey,
   index,
+  group,
   label,
   hidden,
   pinned,
@@ -48,6 +51,7 @@ function MenuRow({
 }: {
   navKey: NavItemKey;
   index: number;
+  group: "work" | "more";
   label: string;
   hidden: boolean;
   pinned: boolean;
@@ -69,17 +73,17 @@ function MenuRow({
   >(
     () => ({
       type: DND_TYPE,
-      item: () => ({ key: navKey, index }),
+      item: () => ({ key: navKey, index, group }),
       collect: (monitor) => ({ isDragging: monitor.isDragging() }),
     }),
-    [navKey, index],
+    [navKey, index, group],
   );
 
   const [, drop] = useDrop<DragItem>(
     () => ({
       accept: DND_TYPE,
       hover(item, monitor) {
-        if (!rowRef.current || item.index === index) return;
+        if (item.group !== group || !rowRef.current || item.index === index) return;
         const rect = rowRef.current.getBoundingClientRect();
         const midY = (rect.bottom - rect.top) / 2;
         const offset = monitor.getClientOffset();
@@ -91,7 +95,7 @@ function MenuRow({
         item.index = index;
       },
     }),
-    [index, navKey, onReorder],
+    [index, navKey, group, onReorder],
   );
 
   drag(handleRef);
@@ -193,7 +197,7 @@ function MenuRow({
           variant="ghost"
           size="icon-sm"
           disabled={pinned}
-          aria-pressed={pinned ? undefined : !hidden}
+          aria-pressed={pinned ? undefined : hidden}
           aria-label={
             pinned
               ? t("sidebarPinned")
@@ -220,7 +224,12 @@ export function SidebarMenuCard({ isAdmin = false }: { isAdmin?: boolean }) {
   const tNav = useTranslations("Nav");
   const { layout, reorder, toggleHidden, reset } = useSidebarPrefs();
   const items = editableNavKeys(layout, isAdmin);
+  const grouped = groupVisibleNav(items);
   const hidden = new Set(layout.hidden);
+  const sections = [
+    { id: "work" as const, title: tNav("groupWork"), keys: grouped.work },
+    { id: "more" as const, title: tNav("groupMore"), keys: grouped.more },
+  ];
 
   function labelFor(key: NavItemKey) {
     return tNav.has(key) ? tNav(key) : key;
@@ -232,6 +241,8 @@ export function SidebarMenuCard({ isAdmin = false }: { isAdmin?: boolean }) {
         <CardTitle className="text-[15px]">{t("sidebarMenu")}</CardTitle>
         <CardDescription>
           {t("sidebarMenuDescription", {
+            work: tNav("groupWork"),
+            more: tNav("groupMore"),
             dashboard: tNav("dashboard"),
             settings: tNav("settings"),
           })}
@@ -239,28 +250,57 @@ export function SidebarMenuCard({ isAdmin = false }: { isAdmin?: boolean }) {
       </CardHeader>
       <CardContent className="pt-4">
         <DndProvider backend={HTML5Backend}>
-          <div
-            role="list"
-            aria-label={t("sidebarMenuAria")}
-            className="overflow-hidden rounded-[6px] border border-border"
-          >
-            {items.map((key, index) => (
-              <div key={key} role="listitem">
-                <MenuRow
-                  navKey={key}
-                  index={index}
-                  label={labelFor(key)}
-                  hidden={hidden.has(key)}
-                  pinned={isPinnedNavKey(key)}
-                  previous={index > 0 ? items[index - 1] : null}
-                  next={index < items.length - 1 ? items[index + 1] : null}
-                  onReorder={reorder}
-                  onToggle={toggleHidden}
-                />
-              </div>
+          <div className="space-y-4" role="group" aria-label={t("sidebarMenuAria")}>
+            {sections.map((section) => (
+              <section key={section.id}>
+                <h3 className="mb-1.5 px-1 text-[10px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
+                  {section.title}
+                </h3>
+                <div
+                  role="list"
+                  aria-label={section.title}
+                  className="overflow-hidden rounded-[6px] border border-border"
+                >
+                  {section.keys.map((key, index) => (
+                    <div key={key} role="listitem">
+                      <MenuRow
+                        navKey={key}
+                        index={index}
+                        group={section.id}
+                        label={labelFor(key)}
+                        hidden={hidden.has(key)}
+                        pinned={isPinnedNavKey(key)}
+                        previous={index > 0 ? section.keys[index - 1] : null}
+                        next={
+                          index < section.keys.length - 1
+                            ? section.keys[index + 1]
+                            : null
+                        }
+                        onReorder={reorder}
+                        onToggle={toggleHidden}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         </DndProvider>
+        {grouped.pinned.map((key) => {
+          const Icon = NAV_CATALOG[key].icon;
+          return (
+            <div
+              key={key}
+              className="mt-4 flex items-center gap-2 border-t border-rule pt-3 text-[13px] text-ink"
+            >
+              <Icon className="size-4 opacity-70" strokeWidth={1.5} aria-hidden />
+              <span className="font-medium">{labelFor(key)}</span>
+              <span className="text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
+                {t("sidebarPinned")}
+              </span>
+            </div>
+          );
+        })}
         <div className="mt-3 flex justify-end">
           <Button
             type="button"

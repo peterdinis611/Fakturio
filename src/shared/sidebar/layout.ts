@@ -94,10 +94,22 @@ export function normalizeSidebarLayout(input: unknown): SidebarLayout {
     if (seen.has(key)) continue;
     const defaultIndex = NAV_ITEM_KEYS.indexOf(key);
     let insertAt = order.length;
-    for (let i = 0; i < order.length; i++) {
-      if (NAV_ITEM_KEYS.indexOf(order[i]) > defaultIndex) {
-        insertAt = i;
+    let placed = false;
+    for (let i = defaultIndex - 1; i >= 0; i--) {
+      const at = order.indexOf(NAV_ITEM_KEYS[i]);
+      if (at >= 0) {
+        insertAt = at + 1;
+        placed = true;
         break;
+      }
+    }
+    if (!placed) {
+      for (let i = defaultIndex + 1; i < NAV_ITEM_KEYS.length; i++) {
+        const at = order.indexOf(NAV_ITEM_KEYS[i]);
+        if (at >= 0) {
+          insertAt = at;
+          break;
+        }
       }
     }
     order.splice(insertAt, 0, key);

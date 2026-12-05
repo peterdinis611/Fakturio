@@ -71,7 +71,7 @@ function hitHref(hit: SearchHit) {
 function canMarkPaid(hit: SearchHit) {
   const type = hit.type.toLowerCase();
   return (
-    (type === "invoice" || type === "payment") &&
+    type === "invoice" &&
     (hit.status === "Issued" || hit.status === "Overdue")
   );
 }
@@ -88,18 +88,12 @@ export function CommandPaletteRoot({ children }: { children: ReactNode }) {
   return (
     <PaletteContext.Provider value={value}>
       {children}
-      <CommandPaletteDialog open={open} onOpenChange={setOpen} />
+      {open ? <CommandPaletteDialog onClose={() => setOpen(false)} /> : null}
     </PaletteContext.Provider>
   );
 }
 
-function CommandPaletteDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("Search");
   const tn = useTranslations("Nav");
   const locale = useLocale() as AppLocale;
@@ -110,10 +104,18 @@ function CommandPaletteDialog({
     : "⌘K";
 
   const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [result, setResult] = useState<{ q: string; hits: SearchHit[] }>({
+    q: "",
+    hits: [],
+  });
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(0);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const trimmed = query.trim();
+  const hits = useMemo(
+    () => (result.q === trimmed && trimmed.length >= 2 ? result.hits : []),
+    [result, trimmed],
+  );
 
   const actions = useMemo<ActionRow[]>(
     () => [
@@ -170,35 +172,16 @@ function CommandPaletteDialog({
   }, [filteredActions, hits]);
 
   useEffect(() => {
-    if (!open) {
-      setQuery("");
-      setHits([]);
-      setActive(0);
-      setLoading(false);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    setActive(0);
-  }, [query, hits]);
-
-  useEffect(() => {
-    if (!open) return;
-    const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setHits([]);
-      setLoading(false);
-      return;
-    }
+    if (trimmed.length < 2) return;
     let cancelled = false;
     const timer = setTimeout(() => {
       setLoading(true);
       searchGlobal({ q: trimmed, limit: 8 })
-        .then((result) => {
-          if (!cancelled) setHits(result.hits);
+        .then((found) => {
+          if (!cancelled) setResult({ q: trimmed, hits: found.hits });
         })
         .catch(() => {
-          if (!cancelled) setHits([]);
+          if (!cancelled) setResult({ q: trimmed, hits: [] });
         })
         .finally(() => {
           if (!cancelled) setLoading(false);
@@ -208,10 +191,10 @@ function CommandPaletteDialog({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [open, query]);
+  }, [trimmed]);
 
   function go(href: string) {
-    onOpenChange(false);
+    onClose();
     router.push(href);
   }
 
@@ -233,12 +216,14 @@ function CommandPaletteDialog({
       return;
     }
     toast.success(t("markedPaid", { number: hit.number ?? hit.title }));
-    onOpenChange(false);
+    onClose();
     router.refresh();
   }
 
+  const safeActive = rows.length === 0 ? 0 : Math.min(active, rows.length - 1);
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent
         showCloseButton={false}
         aria-label={t("paletteLabel")}
@@ -250,17 +235,24 @@ function CommandPaletteDialog({
           <Search className="size-4 shrink-0 text-faint" aria-hidden />
           <input
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value;
+              setQuery(next);
+              setActive(0);
+              setLoading(next.trim().length >= 2);
+            }}
             onKeyDown={(event) => {
               if (event.key === "ArrowDown") {
                 event.preventDefault();
-                setActive((index) => Math.min(index + 1, Math.max(rows.length - 1, 0)));
+                setActive((index) =>
+                  Math.min(index + 1, Math.max(rows.length - 1, 0)),
+                );
               } else if (event.key === "ArrowUp") {
                 event.preventDefault();
                 setActive((index) => Math.max(index - 1, 0));
               } else if (event.key === "Enter") {
                 event.preventDefault();
-                run(rows[active]);
+                run(rows[safeActive]);
               }
             }}
             placeholder={t("palettePlaceholder")}
@@ -270,7 +262,9 @@ function CommandPaletteDialog({
             role="combobox"
             aria-expanded
             aria-controls="command-palette-list"
-            aria-activedescendant={rows[active] ? `palette-row-${active}` : undefined}
+            aria-activedescendant={
+              rows[safeActive] ? `palette-row-${safeActive}` : undefined
+            }
             className="h-12 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint"
           />
           <kbd className="hidden shrink-0 border border-rule px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-faint sm:inline">
@@ -295,7 +289,7 @@ function CommandPaletteDialog({
               <PaletteButton
                 key={action.id}
                 id={`palette-row-${index}`}
-                active={index === active}
+                active={index === safeActive}
                 onMouseEnter={() => setActive(index)}
                 onClick={() => run(action)}
               >
@@ -326,10 +320,10 @@ function CommandPaletteDialog({
                 <div
                   id={`palette-row-${index}`}
                   role="option"
-                  aria-selected={index === active}
+                  aria-selected={index === safeActive}
                   className={cn(
                     "flex items-center gap-2 rounded-[3px] px-2 py-2",
-                    index === active ? "bg-active" : "hover:bg-raised/80",
+                    index === safeActive ? "bg-active" : "hover:bg-raised/80",
                   )}
                   onMouseEnter={() => setActive(index)}
                 >

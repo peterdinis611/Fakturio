@@ -26,10 +26,12 @@ import type {
   InvoiceDocumentType,
   ServiceCatalogItem,
 } from "@/shared/api/types";
-import { documentTypeLabel, formatMoney } from "@/shared/lib/format";
+import { documentTypeLabel, formatMoney, statusLabelFor } from "@/shared/lib/format";
 import type { z } from "zod";
 import { actionErrorMessage, toFieldErrors } from "@/shared/lib/action-utils";
+import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 import {
+  createInvoiceSchema,
   invoiceSchema,
   type InvoiceFormValues,
 } from "@/entities/invoice/model/schema";
@@ -209,8 +211,20 @@ export function InvoiceForm({
   const readOnly = isEdit && initial!.status !== "Draft";
   const isVatPayer = companyDefaults?.isVatPayer !== false;
 
+  const validationSchema = useMemo(
+    () =>
+      createInvoiceSchema({
+        customer: t("validationCustomer"),
+        description: t("validationDescription"),
+        quantity: t("validationQuantity"),
+        price: t("validationPrice"),
+        items: t("validationItems"),
+      }),
+    [t],
+  );
+
   const form = useForm<InvoiceFormInput, unknown, InvoiceFormValues>({
-    resolver: zodResolver(invoiceSchema),
+    resolver: zodResolver(validationSchema),
     defaultValues: toFormValues(today, initial, companyDefaults, defaultCustomerId),
   });
 
@@ -221,8 +235,14 @@ export function InvoiceForm({
     watch,
     setError,
     setValue,
-    formState: { errors },
+    reset,
+    formState: { errors, isDirty },
   } = form;
+
+  const { allowLeave } = useUnsavedChanges(
+    !readOnly && isDirty,
+    t("unsavedConfirm"),
+  );
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -362,7 +382,9 @@ export function InvoiceForm({
           item.vatRate?.message,
         ].filter(Boolean);
         if (parts.length > 0) {
-          messages.push(`Položka ${index + 1}: ${parts.join(", ")}`);
+          messages.push(
+            t("lineError", { index: index + 1, details: parts.join(", ") }),
+          );
         }
       }
     }
@@ -371,9 +393,7 @@ export function InvoiceForm({
 
     toast.error(
       messages.filter(Boolean)[0] ??
-        defaultFlow === "Received"
-          ? "Doplň povinné polia — dodávateľ, popis a cenu položky."
-          : "Doplň povinné polia — odberateľ, popis a cenu položky.",
+        (defaultFlow === "Received" ? t("requiredSupplier") : t("requiredCustomer")),
     );
 
     // Scroll first invalid field into view
@@ -409,19 +429,18 @@ export function InvoiceForm({
           });
 
       if (!result?.data) {
-        toast.error(actionErrorMessage(result ?? {}) ?? "Uloženie zlyhalo", {
+        toast.error(actionErrorMessage(result ?? {}) ?? t("saveFailed"), {
           description:
-            defaultFlow === "Received"
-              ? "Skontroluj položky, sumy a údaje dodávateľa."
-              : "Skontroluj položky, sumy a údaje odberateľa.",
+            defaultFlow === "Received" ? t("checkSupplier") : t("checkCustomer"),
         });
         applyFieldErrors(toFieldErrors(result?.validationErrors));
         return;
       }
 
       if (isEdit) {
+        reset(values);
         toast.success(t("saved"), {
-          description: "Zmeny sú uložené na doklade.",
+          description: t("savedDescription"),
         });
         router.refresh();
         return;
@@ -430,15 +449,16 @@ export function InvoiceForm({
       const label = documentTypeLabel(documentType, locale);
       toast.success(
         status === "Issued"
-          ? `${label} bola vystavená`
-          : `Koncept (${label.toLowerCase()}) bol vytvorený`,
+          ? t("issuedToast", { label })
+          : t("draftToast", { label: label.toLowerCase() }),
         {
           description:
             status === "Issued"
-              ? `Číslo ${result.data.number} · môžeš ju poslať alebo stiahnuť PDF.`
-              : "Doklad ostáva ako koncept, kým ho nevystavíš.",
+              ? t("issuedHint", { number: result.data.number })
+              : t("draftHint"),
         },
       );
+      allowLeave();
       router.push(`/invoices/${result.data.id}`);
     });
   }
@@ -449,8 +469,9 @@ export function InvoiceForm({
     <form className="flex flex-col gap-6" noValidate>
       {readOnly ? (
         <p className="panel border-signal/30 bg-signal/5 px-4 py-3 text-sm text-muted-foreground">
-          Túto faktúru nie je možné upravovať: stav{" "}
-          <span className="font-medium text-signal">{initial!.status}</span>.
+          {t("readOnly", {
+            status: statusLabelFor(initial!.status, locale),
+          })}
         </p>
       ) : null}
 
@@ -459,7 +480,7 @@ export function InvoiceForm({
         <div className="grid gap-4 sm:grid-cols-2">
           {!isEdit ? (
             <div className={fieldClass}>
-              <Label>Typ dokladu</Label>
+              <Label>{t("documentType")}</Label>
               <Select
                 value={documentType}
                 onValueChange={(v) =>
@@ -486,12 +507,12 @@ export function InvoiceForm({
                 </SelectContent>
               </Select>
               <p className="text-[12px] text-muted-foreground">
-                FA · ZF · CP · DL · OB — každá séria má vlastné číslovanie.
+                {t("seriesHint")}
               </p>
             </div>
           ) : (
             <div className={fieldClass}>
-              <Label>Typ dokladu</Label>
+              <Label>{t("documentType")}</Label>
               <p className="text-[14px] font-medium text-ink">
                 {documentTypeLabel(initial?.documentType, locale)}
               </p>
@@ -507,7 +528,7 @@ export function InvoiceForm({
                   trigger={
                     <Button type="button" variant="ghost" size="xs">
                       <PlusIcon className="size-3.5" aria-hidden />
-                      Nový
+                      {t("newCustomer")}
                     </Button>
                   }
                   onCreated={(customer) => {
@@ -594,7 +615,7 @@ export function InvoiceForm({
             ) : null}
           </div>
           <div className={fieldClass}>
-            <Label htmlFor="issueDate">Dátum vystavenia</Label>
+            <Label htmlFor="issueDate">{t("issueDate")}</Label>
             <Controller
               control={control}
               name="issueDate"
@@ -603,7 +624,7 @@ export function InvoiceForm({
                   id="issueDate"
                   value={field.value}
                   disabled={readOnly || pending}
-                  placeholder="Vystavenie"
+                  placeholder={t("issueDateShort")}
                   onChange={field.onChange}
                 />
               )}
@@ -651,7 +672,7 @@ export function InvoiceForm({
             <FieldError message={errors.dueDate?.message} />
           </div>
           <div className={fieldClass}>
-            <Label htmlFor="deliveryDate">Dátum dodania</Label>
+            <Label htmlFor="deliveryDate">{t("deliveryDate")}</Label>
             <Controller
               control={control}
               name="deliveryDate"
@@ -660,7 +681,7 @@ export function InvoiceForm({
                   id="deliveryDate"
                   value={field.value}
                   disabled={readOnly || pending}
-                  placeholder="Dodanie"
+                  placeholder={t("deliveryDateShort")}
                   onChange={field.onChange}
                 />
               )}
@@ -668,7 +689,7 @@ export function InvoiceForm({
             <FieldError message={errors.deliveryDate?.message} />
           </div>
           <div className={fieldClass}>
-            <Label htmlFor="currency">Mena</Label>
+            <Label htmlFor="currency">{t("currency")}</Label>
             <Controller
               control={control}
               name="currency"
@@ -695,7 +716,7 @@ export function InvoiceForm({
         <h2 className="font-heading text-sm font-medium">{t("payment")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className={fieldClass}>
-            <Label htmlFor="variableSymbol">Variabilný symbol</Label>
+            <Label htmlFor="variableSymbol">{t("variableSymbol")}</Label>
             <Input
               id="variableSymbol"
               className="data-num"
@@ -705,7 +726,7 @@ export function InvoiceForm({
             <FieldError message={errors.variableSymbol?.message} />
           </div>
           <div className={fieldClass}>
-            <Label htmlFor="constantSymbol">Konštantný symbol</Label>
+            <Label htmlFor="constantSymbol">{t("constantSymbol")}</Label>
             <Input
               id="constantSymbol"
               className="data-num"
@@ -715,7 +736,7 @@ export function InvoiceForm({
             <FieldError message={errors.constantSymbol?.message} />
           </div>
           <div className={fieldClass}>
-            <Label htmlFor="specificSymbol">Špecifický symbol</Label>
+            <Label htmlFor="specificSymbol">{t("specificSymbol")}</Label>
             <Input
               id="specificSymbol"
               className="data-num"
@@ -725,7 +746,7 @@ export function InvoiceForm({
             <FieldError message={errors.specificSymbol?.message} />
           </div>
           <div className={fieldClass}>
-            <Label htmlFor="paymentMethod">Spôsob platby</Label>
+            <Label htmlFor="paymentMethod">{t("paymentMethod")}</Label>
             <Controller
               control={control}
               name="paymentMethod"
@@ -772,7 +793,7 @@ export function InvoiceForm({
       <section className="panel flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-heading text-sm font-medium">Položky</h2>
+            <h2 className="font-heading text-sm font-medium">{t("items")}</h2>
             {!readOnly && (saveHint || addLineHint || removeLineHint) ? (
               <p className="mt-0.5 text-[11px] text-faint">
                 {[
@@ -831,7 +852,7 @@ export function InvoiceForm({
                 onClick={addEmptyLine}
               >
                 <PlusIcon />
-                Pridať položku
+                {t("addItem")}
               </Button>
             </div>
           ) : null}
@@ -846,7 +867,7 @@ export function InvoiceForm({
               className="grid gap-3 border border-border bg-background/50 p-3 sm:grid-cols-12"
             >
               <div className={cn(fieldClass, "sm:col-span-5")}>
-                <Label htmlFor={`items.${index}.description`}>Popis</Label>
+                <Label htmlFor={`items.${index}.description`}>{t("lineDescription")}</Label>
                 <Input
                   id={
                     index === 0
@@ -859,7 +880,7 @@ export function InvoiceForm({
                 <FieldError message={errors.items?.[index]?.description?.message} />
               </div>
               <div className={cn(fieldClass, "sm:col-span-1")}>
-                <Label htmlFor={`items.${index}.unit`}>Mj.</Label>
+                <Label htmlFor={`items.${index}.unit`}>{t("unitShort")}</Label>
                 <Input
                   id={`items.${index}.unit`}
                   disabled={readOnly || pending}
@@ -867,7 +888,7 @@ export function InvoiceForm({
                 />
               </div>
               <div className={cn(fieldClass, "sm:col-span-2")}>
-                <Label htmlFor={`items.${index}.quantity`}>Množstvo</Label>
+                <Label htmlFor={`items.${index}.quantity`}>{t("qty")}</Label>
                 <Input
                   id={`items.${index}.quantity`}
                   type="number"
@@ -880,7 +901,7 @@ export function InvoiceForm({
                 <FieldError message={errors.items?.[index]?.quantity?.message} />
               </div>
               <div className={cn(fieldClass, "sm:col-span-2")}>
-                <Label htmlFor={`items.${index}.unitPrice`}>Cena / mj.</Label>
+                <Label htmlFor={`items.${index}.unitPrice`}>{t("unitPrice")}</Label>
                 <Input
                   id={`items.${index}.unitPrice`}
                   type="number"
@@ -894,7 +915,7 @@ export function InvoiceForm({
               </div>
               {isVatPayer ? (
                 <div className={cn(fieldClass, "sm:col-span-1")}>
-                  <Label htmlFor={`items.${index}.vatRate`}>DPH</Label>
+                  <Label htmlFor={`items.${index}.vatRate`}>{t("vatShort")}</Label>
                   <Input
                     id={`items.${index}.vatRate`}
                     type="number"
@@ -931,7 +952,7 @@ export function InvoiceForm({
                     variant="ghost"
                     size="icon-sm"
                     disabled={pending}
-                    aria-label="Odstrániť položku"
+                    aria-label={t("removeItem")}
                     onClick={() => remove(index)}
                   >
                     <Trash2Icon className="text-destructive" />
@@ -943,7 +964,7 @@ export function InvoiceForm({
         </div>
 
         <div className="ledger-strip justify-end border-b-0 pb-0">
-          <span>{isVatPayer ? "Celkom s DPH" : "Celkom"}</span>
+          <span>{isVatPayer ? t("totalWithVat") : t("grandTotal")}</span>
           <span className="data-num text-base font-semibold text-signal">
             {formatMoney(grandTotal, currency, locale)}
           </span>
@@ -954,7 +975,7 @@ export function InvoiceForm({
       </section>
 
       <section className="panel flex flex-col gap-4 p-4">
-        <h2 className="font-heading text-sm font-medium">Poznámka</h2>
+        <h2 className="font-heading text-sm font-medium">{t("notes")}</h2>
         <Textarea
           rows={4}
           disabled={readOnly || pending}
@@ -971,7 +992,7 @@ export function InvoiceForm({
               disabled={pending}
               onClick={handleSubmit((values) => submit(values), onInvalid)}
             >
-              Uložiť koncept
+              {t("saveDraft")}
             </Button>
           ) : (
             <>
@@ -984,7 +1005,7 @@ export function InvoiceForm({
                   onInvalid,
                 )}
               >
-                Uložiť koncept
+                {t("saveDraft")}
               </Button>
               <Button
                 type="button"

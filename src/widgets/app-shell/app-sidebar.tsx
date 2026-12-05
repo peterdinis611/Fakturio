@@ -77,14 +77,12 @@ function NavLinks({
   const moreActive = grouped.more.some((key) =>
     isNavActive(pathname, NAV_CATALOG[key].href),
   );
-  const [moreOpen, setMoreOpen] = useState(true);
+  const [moreCollapsed, setMoreCollapsed] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const moreOpen = tourOpen || moreActive || !moreCollapsed;
 
   useEffect(() => {
-    if (moreActive) setMoreOpen(true);
-  }, [moreActive]);
-
-  useEffect(() => {
-    const open = () => setMoreOpen(true);
+    const open = () => setTourOpen(true);
     window.addEventListener(NAV_MORE_OPEN_EVENT, open);
     return () => window.removeEventListener(NAV_MORE_OPEN_EVENT, open);
   }, []);
@@ -109,7 +107,10 @@ function NavLinks({
             type="button"
             className="mt-3 flex h-8 items-center justify-between px-2.5 text-[10px] font-medium tracking-[0.16em] text-faint uppercase hover:text-ink"
             aria-expanded={moreOpen}
-            onClick={() => setMoreOpen((open) => !open)}
+            onClick={() => {
+              setTourOpen(false);
+              setMoreCollapsed(moreOpen);
+            }}
           >
             {t("groupMore")}
             <ChevronDown
