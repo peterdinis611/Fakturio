@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getInvoice } from "@/features/invoices/api/invoices";
 import { InvoiceActions } from "@/features/invoices/ui/invoice-actions";
@@ -20,7 +21,7 @@ import {
   TableRow,
 } from "@/shared/ui/table";
 import { isApiError } from "@/shared/api/errors";
-import type { InvoiceParty } from "@/shared/api/types";
+import type { InvoiceParty, InvoiceStatus } from "@/shared/api/types";
 import {
   documentTypeLabel,
   emptyDash,
@@ -117,6 +118,42 @@ function MetaRow({
   );
 }
 
+function InvoiceExtrasFallback() {
+  return (
+    <div className="mt-6 space-y-4" aria-hidden>
+      <div className="panel h-24 animate-pulse bg-raised/40" />
+      <div className="panel h-16 animate-pulse bg-raised/30" />
+    </div>
+  );
+}
+
+/** Attachments and the public link stream after the invoice itself. */
+async function InvoiceExtras({
+  id,
+  status,
+}: {
+  id: string;
+  status: InvoiceStatus;
+}) {
+  const [attachments, publicLink] = await Promise.all([
+    listInvoiceAttachments(id),
+    getInvoicePublicLink(id).catch(() => null),
+  ]);
+
+  return (
+    <div className="mt-6 space-y-4">
+      {publicLink ? (
+        <InvoicePublicLink
+          invoiceId={id}
+          invoiceStatus={status}
+          initial={publicLink}
+        />
+      ) : null}
+      <InvoiceAttachments invoiceId={id} attachments={attachments} />
+    </div>
+  );
+}
+
 export default async function InvoiceDetailPage({
   params,
 }: {
@@ -127,18 +164,13 @@ export default async function InvoiceDetailPage({
   const te = await getTranslations("CustomerDetail");
   const locale = (await getLocale()) as AppLocale;
   let invoice;
-  let attachments: Awaited<ReturnType<typeof listInvoiceAttachments>> = [];
-  let publicLink: Awaited<ReturnType<typeof getInvoicePublicLink>> | null = null;
   let emailConfigured = false;
   try {
-    invoice = await getInvoice(id);
-    const [atts, link, emailStatus] = await Promise.all([
-      listInvoiceAttachments(id),
-      getInvoicePublicLink(id).catch(() => null),
+    const [loaded, emailStatus] = await Promise.all([
+      getInvoice(id),
       getEmailStatus().catch(() => null),
     ]);
-    attachments = atts;
-    publicLink = link;
+    invoice = loaded;
     emailConfigured = emailStatus?.configured ?? false;
   } catch (e) {
     if (isApiError(e) && e.status === 404) notFound();
@@ -179,6 +211,7 @@ export default async function InvoiceDetailPage({
               {t("relatedDoc")}{" "}
               <Link
                 href={`/invoices/${invoice.relatedInvoiceId}`}
+                prefetch="navigation"
                 className="data-num font-medium text-ink hover:underline"
               >
                 {invoice.relatedInvoiceNumber}
@@ -396,16 +429,9 @@ export default async function InvoiceDetailPage({
         </div>
       ) : null}
 
-      <div className="mt-6 space-y-4">
-        {publicLink ? (
-          <InvoicePublicLink
-            invoiceId={id}
-            invoiceStatus={invoice.status}
-            initial={publicLink}
-          />
-        ) : null}
-        <InvoiceAttachments invoiceId={id} attachments={attachments} />
-      </div>
+      <Suspense fallback={<InvoiceExtrasFallback />}>
+        <InvoiceExtras id={id} status={invoice.status} />
+      </Suspense>
 
       {invoice.status !== "Draft" ? (
         <div className="mt-8 space-y-6">

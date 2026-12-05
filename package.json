@@ -11,6 +11,7 @@
     "dev:stop": "bash ../scripts/dev.sh down",
     "dev:status": "bash ../scripts/dev.sh status",
     "build": "next build",
+    "build:analyze": "next build --analyze",
     "start": "next start",
     "lint": "eslint",
     "test:e2e": "playwright test",

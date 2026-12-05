@@ -168,6 +168,8 @@ const nextConfig: NextConfig = {
   },
 
   experimental: {
+    /** Dev-only timelines in the Next.js overlay and `next experimental-request-insights`. */
+    requestInsights: true,
     optimizePackageImports: [
       "pulsoicon-react",
       "date-fns",
