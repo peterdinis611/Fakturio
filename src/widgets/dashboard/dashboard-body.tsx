@@ -1,4 +1,6 @@
+import { cacheLife } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getAccessToken, withAccessToken } from "@/shared/auth/session";
 import { getCompanySummary } from "@/features/company/api/company";
 import { InvoiceReadyLink } from "@/features/company/ui/invoice-ready-link";
 import { getReminders, listInvoices } from "@/features/invoices/api/invoices";
@@ -18,42 +20,53 @@ import type { AppLocale } from "@/i18n/routing";
 
 export type DashboardData = Awaited<ReturnType<typeof loadDashboard>>;
 
+async function loadDashboardCached(accessToken: string, year: number) {
+  "use cache";
+  cacheLife("hours");
+  return withAccessToken(accessToken || null, () =>
+    Promise.all([
+      getReportOverview(),
+      listInvoices({ page: 1, pageSize: 8 }),
+      getReminders({ withinDays: 14 }),
+      getMonthlyRevenue(year),
+      listInvoices({ page: 1, pageSize: 5, status: "Draft" }),
+      getCompanySummary().catch(() => null),
+      getAgingReport(8),
+      getTopCustomers({ limit: 8 }),
+      getVatReport(),
+    ]).then(
+      ([
+        overview,
+        recent,
+        reminders,
+        monthly,
+        draftsPage,
+        company,
+        aging,
+        topCustomers,
+        vat,
+      ]) => ({
+        overview,
+        recent,
+        reminders,
+        monthly,
+        drafts: draftsPage.items,
+        company,
+        aging,
+        topCustomers,
+        vat,
+      }),
+    ),
+  );
+}
+
 /** Kick off all dashboard fetches in parallel (safe to start before Suspense). */
 export async function loadDashboard(year?: number) {
-  const resolvedYear = year ?? (await currentCalendarYear());
-  return Promise.all([
-    getReportOverview(),
-    listInvoices({ page: 1, pageSize: 8 }),
-    getReminders({ withinDays: 14 }),
-    getMonthlyRevenue(resolvedYear),
-    listInvoices({ page: 1, pageSize: 5, status: "Draft" }),
-    getCompanySummary().catch(() => null),
-    getAgingReport(8),
-    getTopCustomers({ limit: 8 }),
-    getVatReport(),
-  ]).then(
-    ([
-      overview,
-      recent,
-      reminders,
-      monthly,
-      draftsPage,
-      company,
-      aging,
-      topCustomers,
-      vat,
-    ]) => ({
-      overview,
-      recent,
-      reminders,
-      monthly,
-      drafts: draftsPage.items,
-      company,
-      aging,
-      topCustomers,
-      vat,
-    }),
-  );
+  const [accessToken, resolvedYear] = await Promise.all([
+    getAccessToken(),
+    year === undefined ? currentCalendarYear() : Promise.resolve(year),
+  ]);
+  return loadDashboardCached(accessToken ?? "", resolvedYear);
 }
 
 export async function DashboardBody({

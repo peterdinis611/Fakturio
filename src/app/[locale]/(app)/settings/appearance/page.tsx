@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import { getCurrentUser } from "@/features/auth/api/auth";
 import { AppearanceForm } from "@/features/settings/ui/appearance-form";
+import { SidebarMenuCard } from "@/features/settings/ui/sidebar-menu-form";
 import { TourRestartCard } from "@/features/product-tour/tour-restart-card";
 import {
   Card,
@@ -21,6 +23,7 @@ export async function generateMetadata() {
 
 export default async function AppearanceSettingsPage() {
   const t = await getTranslations("Settings");
+  const user = await getCurrentUser();
 
   return (
     <>
@@ -33,6 +36,7 @@ export default async function AppearanceSettingsPage() {
           <AppearanceForm />
         </CardContent>
       </Card>
+      <SidebarMenuCard isAdmin={Boolean(user?.isAdmin)} />
       <TourRestartCard />
     </>
   );

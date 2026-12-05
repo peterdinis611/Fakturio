@@ -8,38 +8,67 @@ import {
   optionalVatRate,
 } from "@/shared/lib/validations/common";
 
-export const invoiceItemSchema = z.object({
-  description: z.string().trim().min(1, "Popis položky je povinný").max(500),
-  unit: z.string().trim().min(1).max(20).default("ks"),
-  quantity: z.coerce.number().positive("Množstvo musí byť > 0"),
-  unitPrice: z.coerce.number().positive("Cena musí byť väčšia ako 0"),
-  vatRate: optionalVatRate,
-});
+export type InvoiceSchemaCopy = {
+  customer: string;
+  description: string;
+  quantity: string;
+  price: string;
+  items: string;
+};
 
-export const invoiceSchema = z.object({
-  customerId: z.uuid("Vyber zákazníka"),
-  issueDate: optionalString,
-  dueDate: optionalString,
-  deliveryDate: optionalString,
-  currency: currencyCode.default("EUR"),
-  variableSymbol: optionalVariableSymbol,
-  constantSymbol: optionalString,
-  specificSymbol: optionalString,
-  paymentMethod: optionalString,
-  bankIban: optionalIban,
-  bankBic: optionalBic,
-  notes: optionalString,
-  items: z.array(invoiceItemSchema).min(1, "Pridaj aspoň jednu položku"),
+export function createInvoiceSchema(copy: InvoiceSchemaCopy) {
+  return z.object({
+    customerId: z.uuid(copy.customer),
+    issueDate: optionalString,
+    dueDate: optionalString,
+    deliveryDate: optionalString,
+    currency: currencyCode.default("EUR"),
+    variableSymbol: optionalVariableSymbol,
+    constantSymbol: optionalString,
+    specificSymbol: optionalString,
+    paymentMethod: optionalString,
+    bankIban: optionalIban,
+    bankBic: optionalBic,
+    notes: optionalString,
+    items: z
+      .array(
+        z.object({
+          description: z.string().trim().min(1, copy.description).max(500),
+          unit: z.string().trim().min(1).max(20).default("ks"),
+          quantity: z.coerce.number().positive(copy.quantity),
+          unitPrice: z.coerce.number().positive(copy.price),
+          vatRate: optionalVatRate,
+        }),
+      )
+      .min(1, copy.items),
+  });
+}
+
+/** Server-side fallback. The form builds a locale-specific copy. */
+export const invoiceSchema = createInvoiceSchema({
+  customer: "Vyber zákazníka",
+  description: "Popis položky je povinný",
+  quantity: "Množstvo musí byť > 0",
+  price: "Cena musí byť väčšia ako 0",
+  items: "Pridaj aspoň jednu položku",
 });
 
 export type InvoiceFormValues = z.infer<typeof invoiceSchema>;
 
-export const cancelSchema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(3, "Dôvod zrušenia je povinný")
-    .max(500, "Dôvod je príliš dlhý"),
+export type CancelSchemaCopy = {
+  min: string;
+  max: string;
+};
+
+export function createCancelSchema(copy: CancelSchemaCopy) {
+  return z.object({
+    reason: z.string().trim().min(3, copy.min).max(500, copy.max),
+  });
+}
+
+export const cancelSchema = createCancelSchema({
+  min: "Dôvod zrušenia je povinný",
+  max: "Dôvod je príliš dlhý",
 });
 
 export type CancelFormValues = z.infer<typeof cancelSchema>;

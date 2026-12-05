@@ -10,6 +10,7 @@ import {
   loadCustomHotkeys,
   saveCustomHotkeys,
 } from "@/shared/hotkeys/storage";
+import { CommandPaletteRoot } from "@/features/search/ui/command-palette";
 import { AppNavigationHotkeys } from "@/shared/hotkeys/app-navigation-hotkeys";
 
 type Props = {
@@ -42,8 +43,10 @@ export function AppHotkeysProvider({ userId, children }: Props) {
         },
       }}
     >
-      <AppNavigationHotkeys />
-      {children}
+      <CommandPaletteRoot>
+        <AppNavigationHotkeys />
+        {children}
+      </CommandPaletteRoot>
     </HotkeysProvider>
   );
 }

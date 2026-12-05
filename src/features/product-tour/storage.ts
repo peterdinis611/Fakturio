@@ -56,6 +56,9 @@ export function takeTourResumeStep(): number | null {
 
 export const PRODUCT_TOUR_START_EVENT = "fakturio:product-tour-start";
 
+/** Sidebar listens so grouped nav is expanded before Driver.js measures it. */
+export const NAV_MORE_OPEN_EVENT = "fakturio:nav-more-open";
+
 export function requestProductTourStart() {
   if (!canUseStorage()) return;
   window.dispatchEvent(new Event(PRODUCT_TOUR_START_EVENT));

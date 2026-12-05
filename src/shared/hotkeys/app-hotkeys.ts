@@ -37,7 +37,8 @@ export const appHotkeys = defineAppHotkeys({
   },
   "nav.search": {
     hotkey: "Mod+K",
-    meta: { name: "Search", group: "Navigation" },
+    meta: { name: "Command palette", group: "Navigation" },
+    options: { ignoreInputs: false },
   },
   "nav.settings": {
     hotkey: "Mod+,",

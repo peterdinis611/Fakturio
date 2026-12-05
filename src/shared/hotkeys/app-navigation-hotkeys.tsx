@@ -1,11 +1,13 @@
 "use client";
 
 import { useAppHotkeys, useHotkeys } from "@tanstack/react-hotkeys";
+import { useCommandPalette } from "@/features/search/ui/command-palette";
 import { useRouter } from "@/i18n/navigation";
 
 /** Registers global navigation shortcuts while the app shell is mounted. */
 export function AppNavigationHotkeys() {
   const router = useRouter();
+  const palette = useCommandPalette();
   const keys = useAppHotkeys();
 
   useHotkeys([
@@ -35,7 +37,7 @@ export function AppNavigationHotkeys() {
     },
     {
       hotkey: keys["nav.search"],
-      callback: () => router.push("/search"),
+      callback: () => palette.toggle(),
     },
     {
       hotkey: keys["nav.settings"],

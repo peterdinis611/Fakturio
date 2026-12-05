@@ -1,28 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  BarChart3,
-  BookOpen,
-  Briefcase,
-  FileText,
-  LayoutDashboard,
-  Menu,
-  Bell,
-  NotebookPen,
-  Receipt,
-  Repeat,
-  ScrollText,
-  Search,
-  Settings,
-  Shield,
-  UserRound,
-  Users,
-  Wallet,
-  X,
-} from "@/shared/icons";
-import { useState } from "react";
+import { ChevronDown, Menu, X } from "@/shared/icons";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { NAV_MORE_OPEN_EVENT } from "@/features/product-tour/storage";
 import { NotificationBell } from "@/features/notifications/ui/notification-bell";
 import { NavLink } from "@/widgets/app-shell/nav-link";
 import { SidebarAccount } from "@/widgets/app-shell/sidebar-account";
@@ -31,25 +13,54 @@ import { BrandLockup } from "@/shared/brand/brand-lockup";
 import { LocaleSwitcher } from "@/shared/i18n/ui/locale-switcher";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { CompanyMembership } from "@/shared/api/types";
+import { NAV_CATALOG } from "@/shared/sidebar/nav-catalog";
+import {
+  groupVisibleNav,
+  visibleNavKeys,
+  type NavItemKey,
+} from "@/shared/sidebar/layout";
+import { useSidebarPrefs } from "@/shared/sidebar/prefs";
 import { cn } from "@/shared/lib/utils";
 
-const navKeys = [
-  { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
-  { href: "/invoices", key: "invoices", icon: FileText },
-  { href: "/expenses", key: "expenses", icon: Receipt },
-  { href: "/customers", key: "customers", icon: Users },
-  { href: "/services", key: "services", icon: BookOpen },
-  { href: "/recurring", key: "recurring", icon: Repeat },
-  { href: "/notes", key: "notes", icon: NotebookPen },
-  { href: "/resume", key: "resume", icon: Briefcase },
-  { href: "/payments/import", key: "payments", icon: Wallet },
-  { href: "/reminders", key: "reminders", icon: Bell },
-  { href: "/logs", key: "logs", icon: ScrollText },
-  { href: "/reports", key: "reports", icon: BarChart3 },
-  { href: "/search", key: "search", icon: Search },
-  { href: "/profile", key: "profile", icon: UserRound },
-  { href: "/settings", key: "settings", icon: Settings },
-] as const;
+function isNavActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function NavItemLink({
+  itemKey,
+  pathname,
+  onNavigate,
+}: {
+  itemKey: NavItemKey;
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const t = useTranslations("Nav");
+  const item = NAV_CATALOG[itemKey];
+  const active = isNavActive(pathname, item.href);
+  const Icon = item.icon;
+
+  return (
+    <NavLink
+      href={item.href}
+      onClick={onNavigate}
+      active={active}
+      data-tour={`nav-${itemKey}`}
+      className={cn(
+        "flex h-9 items-center gap-2.5 px-2.5 text-[14px] transition-colors duration-150",
+        active
+          ? "bg-active font-medium text-ink"
+          : "text-muted-foreground hover:bg-raised/80 hover:text-ink",
+      )}
+    >
+      {active ? (
+        <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 bg-ink" />
+      ) : null}
+      <Icon className="size-4 shrink-0 opacity-70" strokeWidth={1.5} />
+      {t(itemKey)}
+    </NavLink>
+  );
+}
 
 function NavLinks({
   pathname,
@@ -61,46 +72,80 @@ function NavLinks({
   isAdmin?: boolean;
 }) {
   const t = useTranslations("Nav");
-  const items = isAdmin
-    ? [
-        ...navKeys.slice(0, 1),
-        { href: "/admin" as const, key: "admin" as const, icon: Shield },
-        ...navKeys.slice(1),
-      ]
-    : [...navKeys];
+  const { layout } = useSidebarPrefs();
+  const grouped = groupVisibleNav(visibleNavKeys(layout, Boolean(isAdmin)));
+  const moreActive = grouped.more.some((key) =>
+    isNavActive(pathname, NAV_CATALOG[key].href),
+  );
+  const [moreOpen, setMoreOpen] = useState(true);
+
+  useEffect(() => {
+    if (moreActive) setMoreOpen(true);
+  }, [moreActive]);
+
+  useEffect(() => {
+    const open = () => setMoreOpen(true);
+    window.addEventListener(NAV_MORE_OPEN_EVENT, open);
+    return () => window.removeEventListener(NAV_MORE_OPEN_EVENT, open);
+  }, []);
 
   return (
-    <nav className="flex flex-1 flex-col gap-px px-2">
-      {items.map((item) => {
-        const active =
-          pathname === item.href || pathname.startsWith(`${item.href}/`);
-        const Icon = item.icon;
+    <nav className="flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2 pb-2">
+      <p className="px-2.5 pt-2 pb-1 text-[10px] font-medium tracking-[0.16em] text-faint uppercase">
+        {t("groupWork")}
+      </p>
+      {grouped.work.map((key) => (
+        <NavItemLink
+          key={key}
+          itemKey={key}
+          pathname={pathname}
+          onNavigate={onNavigate}
+        />
+      ))}
 
-        return (
-          <NavLink
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            active={active}
-            data-tour={`nav-${item.key}`}
-            className={cn(
-              "flex h-9 items-center gap-2.5 px-2.5 text-[14px] transition-colors duration-150",
-              active
-                ? "bg-active font-medium text-ink"
-                : "text-muted-foreground hover:bg-raised/80 hover:text-ink",
-            )}
+      {grouped.more.length > 0 ? (
+        <>
+          <button
+            type="button"
+            className="mt-3 flex h-8 items-center justify-between px-2.5 text-[10px] font-medium tracking-[0.16em] text-faint uppercase hover:text-ink"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
           >
-            {active ? (
-              <span
-                aria-hidden
-                className="absolute inset-y-1.5 left-0 w-0.5 bg-ink"
-              />
-            ) : null}
-            <Icon className="size-4 shrink-0 opacity-70" strokeWidth={1.5} />
-            {t(item.key)}
-          </NavLink>
-        );
-      })}
+            {t("groupMore")}
+            <ChevronDown
+              aria-hidden
+              className={cn(
+                "size-3 transition-transform duration-200",
+                moreOpen ? "rotate-180" : "rotate-0",
+              )}
+              strokeWidth={1.5}
+            />
+          </button>
+          {moreOpen
+            ? grouped.more.map((key) => (
+                <NavItemLink
+                  key={key}
+                  itemKey={key}
+                  pathname={pathname}
+                  onNavigate={onNavigate}
+                />
+              ))
+            : null}
+        </>
+      ) : null}
+
+      {grouped.pinned.length > 0 ? (
+        <div className="mt-2 border-t border-sidebar-border pt-2">
+          {grouped.pinned.map((key) => (
+            <NavItemLink
+              key={key}
+              itemKey={key}
+              pathname={pathname}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </div>
+      ) : null}
     </nav>
   );
 }

@@ -9,6 +9,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { createProductTour } from "./create-tour";
 import { PRODUCT_TOUR_STEPS } from "./steps";
 import {
+  NAV_MORE_OPEN_EVENT,
   PRODUCT_TOUR_START_EVENT,
   clearProductTourDone,
   isProductTourDone,
@@ -67,7 +68,10 @@ export function ProductTourProvider({ userId }: Props) {
         },
       });
       tourRef.current = tour;
-      tour.drive(index);
+      window.dispatchEvent(new Event(NAV_MORE_OPEN_EVENT));
+      startTimer = setTimeout(() => {
+        if (!cancelled) tour.drive(index);
+      }, 40);
     };
 
     const resume = takeTourResumeStep();
