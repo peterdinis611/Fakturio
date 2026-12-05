@@ -9,6 +9,11 @@ import { InvoiceForm } from "@/features/invoices/ui/invoice-form";
 import { PageHeader } from "@/widgets/app-shell/page-header";
 import { isApiError } from "@/shared/api/errors";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export async function generateMetadata() {
   const t = await getTranslations("InvoiceDetail");
   return { title: t("editTitle") };

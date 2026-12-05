@@ -9,6 +9,11 @@ import {
 import { ReportsFilters } from "@/features/reports/ui/reports-filters";
 import { SectionLoader } from "@/shared/ui/spinner";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export async function generateMetadata() {
   const t = await getTranslations("Reports");
   return { title: t("title") };

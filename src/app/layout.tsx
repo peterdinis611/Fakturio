@@ -13,6 +13,11 @@ import { ThemeProvider } from "@/shared/theme/theme-provider";
 import { Toaster } from "@/shared/toast/toaster";
 import "./globals.css";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 const plexSans = IBM_Plex_Sans({
   variable: "--font-plex",
   subsets: ["latin", "latin-ext"],

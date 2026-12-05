@@ -2,6 +2,11 @@ import { getLocale } from "next-intl/server";
 import { getCurrentUser } from "@/features/auth/api/auth";
 import { redirect } from "@/i18n/navigation";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 /** Minimal chrome for widgets opened in a separate window. */
 export default async function PopoutLayout({
   children,

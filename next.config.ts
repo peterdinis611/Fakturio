@@ -138,6 +138,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  /**
+   * Cache Components is on. `partialPrefetching` stays off so existing
+   * `prefetch={true}` links (the sidebar) still prefetch the full route.
+   * Routes that are not migrated yet export `instant = false`.
+   */
+  cacheComponents: true,
+  partialPrefetching: false,
   compress: true,
   reactStrictMode: true,
   trailingSlash: false,

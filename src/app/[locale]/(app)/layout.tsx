@@ -14,6 +14,11 @@ import { redirect } from "@/i18n/navigation";
 import { AppHotkeysProvider } from "@/shared/hotkeys/app-hotkeys-provider";
 import { ProductTourProvider } from "@/features/product-tour/product-tour-provider";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 /**
  * Async layout without an inner Suspense(null) — wrapping the shell in
  * `fallback={null}` remounted sidebar/bell/SignalR on every soft navigation.

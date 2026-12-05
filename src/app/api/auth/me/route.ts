@@ -2,8 +2,6 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { AUTH_COOKIE } from "@/shared/auth/constants";
 
-export const dynamic = "force-dynamic";
-
 const DEFAULT_BASE = "http://localhost:5148";
 
 function apiBase() {

@@ -3,6 +3,11 @@ import { listNotes } from "@/features/notes/api/notes";
 import { PageHeader } from "@/widgets/app-shell/page-header";
 import { NotesBoard } from "@/widgets/notes/notes-board";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export async function generateMetadata() {
   const t = await getTranslations("Notes");
   return { title: t("title") };

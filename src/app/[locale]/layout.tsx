@@ -4,6 +4,11 @@ import { notFound } from "next/navigation";
 import { LocaleHtmlLang } from "@/shared/i18n/ui/locale-html-lang";
 import { routing } from "@/i18n/routing";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 type Props = {
   children: React.ReactNode;
   params: Promise<{ locale: string }>;

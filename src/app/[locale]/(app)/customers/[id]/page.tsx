@@ -21,6 +21,11 @@ import { emptyDash, formatDate, formatMoney } from "@/shared/lib/format";
 import { isApiError } from "@/shared/api/errors";
 import type { AppLocale } from "@/i18n/routing";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export async function generateMetadata({
   params,
 }: {
