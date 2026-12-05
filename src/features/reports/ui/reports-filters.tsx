@@ -22,12 +22,6 @@ export type ReportsFilterValues = {
   top: number;
 };
 
-function isoDaysAgo(days: number) {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return d.toISOString().slice(0, 10);
-}
-
 function yearBounds(year: number) {
   return {
     from: `${year}-01-01`,
@@ -44,15 +38,22 @@ function buildHref(values: Partial<ReportsFilterValues> & { year: number }) {
   return `/reports?${params.toString()}`;
 }
 
-export function ReportsFilters({ values }: { values: ReportsFilterValues }) {
+export function ReportsFilters({
+  values,
+  currentYear,
+  today,
+  last12From,
+}: {
+  values: ReportsFilterValues;
+  currentYear: number;
+  today: string;
+  last12From: string;
+}) {
   const t = useTranslations("Reports");
   const tc = useTranslations("Common");
-  const currentYear = new Date().getFullYear();
   const years = [currentYear, currentYear - 1, currentYear - 2];
   const thisYear = yearBounds(currentYear);
   const lastYear = yearBounds(currentYear - 1);
-  const last12From = isoDaysAgo(365);
-  const today = new Date().toISOString().slice(0, 10);
 
   const [from, setFrom] = useState(values.from);
   const [to, setTo] = useState(values.to);

@@ -1,5 +1,6 @@
 "use client";
 
+import { addDays, format, parseISO } from "date-fns";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -86,6 +87,8 @@ type InvoiceFormProps = {
   defaultDocumentType?: InvoiceDocumentType;
   defaultFlow?: DocumentFlow;
   catalogItems?: ServiceCatalogItem[];
+  /** YYYY-MM-DD captured on the server so prerender stays deterministic. */
+  today: string;
 };
 
 function dateInputValue(value: string | null | undefined) {
@@ -94,17 +97,15 @@ function dateInputValue(value: string | null | undefined) {
 }
 
 function addDaysIso(from: string, days: number) {
-  const d = new Date(`${from}T12:00:00`);
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return format(addDays(parseISO(from), days), "yyyy-MM-dd");
 }
 
 function toFormValues(
+  today: string,
   initial: Invoice | null | undefined,
   companyDefaults?: CompanyDefaults,
   defaultCustomerId?: string,
 ): InvoiceFormInput {
-  const today = new Date().toISOString().slice(0, 10);
   const dueDays = companyDefaults?.defaultDueDays ?? 14;
 
   if (initial?.id) {
@@ -180,6 +181,7 @@ export function InvoiceForm({
   defaultDocumentType = "Invoice",
   defaultFlow = "Issued",
   catalogItems = [],
+  today,
 }: InvoiceFormProps) {
   const t = useTranslations("InvoiceDetail");
   const ti = useTranslations("Invoices");
@@ -209,7 +211,7 @@ export function InvoiceForm({
 
   const form = useForm<InvoiceFormInput, unknown, InvoiceFormValues>({
     resolver: zodResolver(invoiceSchema),
-    defaultValues: toFormValues(initial, companyDefaults, defaultCustomerId),
+    defaultValues: toFormValues(today, initial, companyDefaults, defaultCustomerId),
   });
 
   const {

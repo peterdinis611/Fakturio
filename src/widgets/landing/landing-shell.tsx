@@ -108,7 +108,7 @@ function ParallaxFloat({
   );
 }
 
-export function LandingShell() {
+export function LandingShell({ year }: { year: number }) {
   const t = useTranslations("Landing");
   const tc = useTranslations("Common");
 
@@ -735,7 +735,7 @@ export function LandingShell() {
           </div>
         </div>
         <p className="landing-foot-copy">
-          © {new Date().getFullYear()} Fakturio ·{" "}
+          © {year} Fakturio ·{" "}
           <Link href="/privacy">{t("footPrivacy")}</Link>
           {" · "}
           <Link href="/terms">{t("footTerms")}</Link>

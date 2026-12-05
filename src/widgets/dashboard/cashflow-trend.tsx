@@ -27,13 +27,13 @@ export function CashflowTrend({
   months,
   yearPaidTotal,
   yearIssuedTotal,
-  year = new Date().getFullYear(),
+  year,
   mode = "embed",
 }: {
   currency: string;
   yearPaidTotal: number;
   yearIssuedTotal: number;
-  year?: number;
+  year: number;
   mode?: "embed" | "popout";
   months: {
     month: number;

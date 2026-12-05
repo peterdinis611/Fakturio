@@ -7,6 +7,7 @@ import { getInvoice } from "@/features/invoices/api/invoices";
 import { listServices } from "@/features/services/api/services";
 import { InvoiceForm } from "@/features/invoices/ui/invoice-form";
 import { PageHeader } from "@/widgets/app-shell/page-header";
+import { currentCalendar } from "@/shared/lib/calendar";
 import { isApiError } from "@/shared/api/errors";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -38,10 +39,11 @@ export default async function EditInvoicePage({
     redirect(`/invoices/${id}`);
   }
 
-  const [customers, company, services] = await Promise.all([
+  const [customers, company, services, calendar] = await Promise.all([
     listCustomers({ pageSize: 100 }),
     getCompany(),
     listServices({ pageSize: 100, activeOnly: true }),
+    currentCalendar(),
   ]);
 
   if (!company.completeness.isReadyToInvoice) {
@@ -65,6 +67,7 @@ export default async function EditInvoicePage({
           icDph: c.icDph,
         }))}
         catalogItems={services.items}
+        today={calendar.today}
         defaultFlow={invoice.flow}
         companyDefaults={{
           defaultVatRate: company.defaultVatRate,

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { getMonthlyRevenue } from "@/features/reports/api/reports";
+import { currentCalendarYear } from "@/shared/lib/calendar";
 import { CashflowTrend } from "@/widgets/dashboard/cashflow-trend";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -23,7 +24,7 @@ export default async function CashflowPopoutPage({
   searchParams: Promise<{ year?: string }>;
 }) {
   const params = await searchParams;
-  const year = parseYear(params.year, new Date().getFullYear());
+  const year = parseYear(params.year, await currentCalendarYear());
   const monthly = await getMonthlyRevenue(year);
 
   return (

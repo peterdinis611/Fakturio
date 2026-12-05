@@ -3,6 +3,7 @@ import { getCompany } from "@/features/company/api/company";
 import { CompanyNotReadyGate } from "@/features/company/ui/company-not-ready-gate";
 import { PageHeader } from "@/widgets/app-shell/page-header";
 import { PaymentImportPanel } from "@/features/payments/ui/payment-import";
+import { currentCalendar } from "@/shared/lib/calendar";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -16,7 +17,10 @@ export async function generateMetadata() {
 
 export default async function PaymentImportPage() {
   const t = await getTranslations("Payments");
-  const company = await getCompany();
+  const [company, calendar] = await Promise.all([
+    getCompany(),
+    currentCalendar(),
+  ]);
 
   if (!company.completeness.isReadyToInvoice) {
     return (
@@ -30,7 +34,10 @@ export default async function PaymentImportPage() {
   return (
     <div>
       <PageHeader title={t("title")} description={t("description")} />
-      <PaymentImportPanel />
+      <PaymentImportPanel
+        initialFrom={calendar.monthStart}
+        initialTo={calendar.today}
+      />
     </div>
   );
 }

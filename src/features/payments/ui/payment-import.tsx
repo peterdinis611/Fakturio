@@ -38,17 +38,13 @@ import { formatMoney } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import type { AppLocale } from "@/i18n/routing";
 
-function defaultFioFrom(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
-}
-
-function todayIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-export function PaymentImportPanel() {
+export function PaymentImportPanel({
+  initialFrom,
+  initialTo,
+}: {
+  initialFrom: string;
+  initialTo: string;
+}) {
   const t = useTranslations("Payments");
   const tv = useTranslations("CsvViewer");
   const tc = useTranslations("Common");
@@ -57,10 +53,10 @@ export function PaymentImportPanel() {
   const [csvText, setCsvText] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
-  const [fioFrom, setFioFrom] = useState(defaultFioFrom);
-  const [fioTo, setFioTo] = useState(todayIso);
-  const [psd2From, setPsd2From] = useState(defaultFioFrom);
-  const [psd2To, setPsd2To] = useState(todayIso);
+  const [fioFrom, setFioFrom] = useState(initialFrom);
+  const [fioTo, setFioTo] = useState(initialTo);
+  const [psd2From, setPsd2From] = useState(initialFrom);
+  const [psd2To, setPsd2To] = useState(initialTo);
   const [preview, setPreview] = useState<PaymentImportPreviewResponse | null>(
     null,
   );

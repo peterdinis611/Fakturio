@@ -1,6 +1,7 @@
+import { format, isValid, parseISO } from "date-fns";
 import { BrandLockup } from "@/shared/brand/brand-lockup";
 import { ServerLink as Link } from "@/i18n/server-link";
-import { intlLocale } from "@/i18n/locales";
+import { dateFnsLocale, resolveAppLocale } from "@/i18n/locales";
 import { LocaleSwitcher } from "@/shared/i18n/ui/locale-switcher";
 import { AuthThemeSlot } from "@/widgets/landing/auth-theme-slot";
 import "./legal-doc.css";
@@ -121,12 +122,9 @@ export function LegalSection({
 }
 
 export function formatLegalDate(iso: string, locale: string) {
-  const date = new Date(`${iso}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(intlLocale(locale), {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+  const date = parseISO(iso);
+  if (!isValid(date)) return iso;
+  const pattern =
+    resolveAppLocale(locale) === "en" ? "MMMM d, yyyy" : "d. MMMM yyyy";
+  return format(date, pattern, { locale: dateFnsLocale(locale) });
 }

@@ -8,6 +8,7 @@ import {
   ogLocale,
 } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
+import { currentCalendarYear } from "@/shared/lib/calendar";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LandingPage({ params }: Props) {
+  const year = await currentCalendarYear();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Meta" });
@@ -64,7 +66,7 @@ export default async function LandingPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <SignedInRedirect />
-      <LandingShell />
+      <LandingShell year={year} />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { listServices } from "@/features/services/api/services";
 import { InvoiceForm } from "@/features/invoices/ui/invoice-form";
 import { NewInvoiceNeedsCustomer } from "@/features/invoices/ui/new-invoice-gate";
 import { PageHeader } from "@/widgets/app-shell/page-header";
+import { currentCalendar } from "@/shared/lib/calendar";
 import type { InvoiceDocumentType } from "@/shared/api/types";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -36,10 +37,11 @@ export default async function NewExpensePage({
     allowedTypes.has(sp.type ?? "") ? sp.type : "Invoice"
   ) as InvoiceDocumentType;
 
-  const [customers, company, services] = await Promise.all([
+  const [customers, company, services, calendar] = await Promise.all([
     listCustomers({ pageSize: 100 }),
     getCompany(),
     listServices({ pageSize: 100, activeOnly: true }),
+    currentCalendar(),
   ]);
 
   if (!company.completeness.isReadyToInvoice) {
@@ -87,6 +89,7 @@ export default async function NewExpensePage({
         defaultDocumentType={documentType}
         defaultFlow="Received"
         catalogItems={services.items}
+        today={calendar.today}
         companyDefaults={{
           defaultVatRate: company.defaultVatRate,
           defaultCurrency: company.defaultCurrency,

@@ -12,18 +12,20 @@ import {
 import { DashboardEmpty } from "@/widgets/dashboard/dashboard-empty";
 import { DashboardSections } from "@/widgets/dashboard/dashboard-sections";
 import { MotionItem } from "@/shared/ui/motion/page-motion";
+import { currentCalendarYear } from "@/shared/lib/calendar";
 import { formatDate, formatMoney } from "@/shared/lib/format";
 import type { AppLocale } from "@/i18n/routing";
 
 export type DashboardData = Awaited<ReturnType<typeof loadDashboard>>;
 
 /** Kick off all dashboard fetches in parallel (safe to start before Suspense). */
-export function loadDashboard(year = new Date().getFullYear()) {
+export async function loadDashboard(year?: number) {
+  const resolvedYear = year ?? (await currentCalendarYear());
   return Promise.all([
     getReportOverview(),
     listInvoices({ page: 1, pageSize: 8 }),
     getReminders({ withinDays: 14 }),
-    getMonthlyRevenue(year),
+    getMonthlyRevenue(resolvedYear),
     listInvoices({ page: 1, pageSize: 5, status: "Draft" }),
     getCompanySummary().catch(() => null),
     getAgingReport(8),

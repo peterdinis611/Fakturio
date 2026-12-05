@@ -7,6 +7,7 @@ import {
   ReportsDashboard,
 } from "@/widgets/reports/reports-dashboard";
 import { ReportsFilters } from "@/features/reports/ui/reports-filters";
+import { currentCalendar } from "@/shared/lib/calendar";
 import { SectionLoader } from "@/shared/ui/spinner";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -45,7 +46,8 @@ export default async function ReportsPage({
   }>;
 }) {
   const sp = await searchParams;
-  const currentYear = new Date().getFullYear();
+  const calendar = await currentCalendar();
+  const currentYear = calendar.year;
   const year = parseYear(sp.year, currentYear);
   const from = parseDate(sp.from);
   const to = parseDate(sp.to);
@@ -64,7 +66,12 @@ export default async function ReportsPage({
         actions={<ReportExportLinks from={from} to={to} />}
       />
 
-      <ReportsFilters values={{ year, from, to, top }} />
+      <ReportsFilters
+        values={{ year, from, to, top }}
+        currentYear={currentYear}
+        today={calendar.today}
+        last12From={calendar.last12From}
+      />
 
       <Suspense
         fallback={
