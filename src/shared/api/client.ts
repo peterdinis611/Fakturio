@@ -1,13 +1,17 @@
+import { cacheTag } from "next/cache";
 import { getAccessToken } from "@/shared/auth/session";
-import {
-  CORRELATION_HEADER,
-  createCorrelationId,
-} from "@/shared/lib/logger";
+import { CORRELATION_HEADER } from "@/shared/lib/logger";
 import { ApiError } from "./errors";
 import { logApiFailure } from "./log";
 import type { ApiProblem } from "./types";
 
 const DEFAULT_BASE = "http://localhost:5148";
+
+async function getCorrelationId(): Promise<string> {
+  "use cache";
+  cacheTag("api-correlation-id");
+  return crypto.randomUUID().replace(/-/g, "");
+}
 
 export function getApiBaseUrl() {
   return process.env.API_BASE_URL?.replace(/\/$/, "") || DEFAULT_BASE;
@@ -80,7 +84,7 @@ export async function apiFetch<T>(
     skipAuth,
   } = options;
   const authHeader = skipAuth ? {} : await getAuthHeader();
-  const correlationId = createCorrelationId();
+  const correlationId = await getCorrelationId();
   let res: Response;
   try {
     res = await fetch(buildUrl(path, searchParams), {
@@ -139,7 +143,7 @@ export async function apiFetchFormData<T>(
   const { method = "POST", searchParams, headers, cache, next, skipAuth } =
     options;
   const authHeader = skipAuth ? {} : await getAuthHeader();
-  const correlationId = createCorrelationId();
+  const correlationId = await getCorrelationId();
   let res: Response;
   try {
     res = await fetch(buildUrl(path, searchParams), {
@@ -195,7 +199,7 @@ export async function apiFetchBlob(
   options: { skipAuth?: boolean } = {},
 ): Promise<{ blob: Blob; filename: string | null; contentType: string | null }> {
   const authHeader = options.skipAuth ? {} : await getAuthHeader();
-  const correlationId = createCorrelationId();
+  const correlationId = await getCorrelationId();
   let res: Response;
   try {
     res = await fetch(buildUrl(path, searchParams), {
