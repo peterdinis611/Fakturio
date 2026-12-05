@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 const stages = [
   {
@@ -50,10 +51,11 @@ const stages = [
 ] as const;
 
 export function StageAccordion() {
+  const t = useTranslations("Landing");
   const [open, setOpen] = useState(0);
 
   return (
-    <div className="landing-accordion" role="tablist" aria-label="Životný cyklus faktúry">
+    <div className="landing-accordion" role="tablist" aria-label={t("stagesAria")}>
       {stages.map((stage, index) => {
         const expanded = open === index;
         return (

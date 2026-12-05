@@ -29,8 +29,10 @@ import {
 function revalidateInvoices(id?: string) {
   revalidateTag("invoices", "max");
   revalidateTag("reports", "max");
+  revalidateTag("reminders", "max");
   revalidateTag("audit-logs", "max");
   revalidatePath("/invoices");
+  revalidatePath("/dashboard");
   revalidatePath("/expenses");
   revalidatePath("/");
   revalidatePath("/reminders");

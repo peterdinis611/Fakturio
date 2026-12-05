@@ -51,7 +51,11 @@
     "settings": "Nastavenia",
     "pickDate": "Vybrať dátum",
     "clear": "Vymazať",
-    "today": "Dnes"
+    "today": "Dnes",
+    "scrollToTop": "Nahor",
+    "countryCode": "Predvoľba krajiny",
+    "countrySearch": "Hľadaj krajinu alebo predvoľbu…",
+    "countryEmpty": "Žiadna krajina"
   },
   "CompanySwitcher": {
     "title": "Aktívna firma",
@@ -783,6 +787,7 @@
     "navFeatures": "Funkcie",
     "navAudience": "Pre koho",
     "navSteps": "Postup",
+    "stagesAria": "Životný cyklus faktúry",
     "navFaq": "FAQ",
     "navStart": "Začať",
     "signIn": "Prihlásiť sa",
@@ -922,6 +927,7 @@
     "recentEmpty": "Zatiaľ žiadne faktúry",
     "upcomingEmpty": "Nič nesplatné v 14 dňoch",
     "upcomingTitle": "Najbližšie splatnosti",
+    "remindersLink": "Upomienky",
     "sectionSurface": "Plocha",
     "sectionWidgets": "Widgety",
     "sectionHint": "Neuhradené, splatnosti a posledné doklady.",
@@ -1117,7 +1123,8 @@
     "placeholder": "Čo si treba zapamätať…",
     "titleLabel": "Názov",
     "save": "Uložiť",
-    "delete": "Zmazať"
+    "delete": "Zmazať",
+    "edit": "Upraviť"
   },
   "Payments": {
     "title": "Import platieb",
@@ -1161,7 +1168,12 @@
     "psd2Description": "Náhľad platieb z PSD2 sandboxu za zvolené obdobie a spárovanie podľa VS.",
     "psd2From": "Od",
     "psd2To": "Do",
-    "psd2Preview": "Náhľad PSD2"
+    "psd2Preview": "Náhľad PSD2",
+    "fxGapTitle": "{count} platieb bez kurzu",
+    "fxGapBody": "Platba je v knihe. Kurzový rozdiel sa doplní, keď sa kurz podarí stiahnuť.",
+    "fxGapRefresh": "Doplniť kurz",
+    "fxGapCleared": "Kurzový rozdiel je doplnený",
+    "fxGapStill": "Kurz sa stále nepodarilo načítať"
   },
   "Reminders": {
     "title": "Upomienky",
@@ -1179,6 +1191,7 @@
     "dueToday": "Splatné dnes",
     "dueInDays": "O {count} dní",
     "notSentYet": "Ešte neodoslané",
+    "alreadyPaid": "Už uhradené {amount}",
     "emptyAllOk": "Všetky splatnosti sú v poriadku. Môžeš synchronizovať stavy alebo skontrolovať faktúry.",
     "emptyHorizonBody": "V najbližších {count} dňoch nie sú splatné ani omeškané faktúry.",
     "overdueToday": "Dnes po splatnosti",

@@ -51,7 +51,11 @@
     "settings": "Nastavení",
     "pickDate": "Vybrat datum",
     "clear": "Smazat",
-    "today": "Dnes"
+    "today": "Dnes",
+    "scrollToTop": "Nahoru",
+    "countryCode": "Předvolba země",
+    "countrySearch": "Hledej zemi nebo předvolbu…",
+    "countryEmpty": "Žádná země"
   },
   "CompanySwitcher": {
     "title": "Aktivní firma",
@@ -783,6 +787,7 @@
     "navFeatures": "Funkce",
     "navAudience": "Pro koho",
     "navSteps": "Postup",
+    "stagesAria": "Životní cyklus faktury",
     "navFaq": "FAQ",
     "navStart": "Začít",
     "signIn": "Přihlásit se",
@@ -922,6 +927,7 @@
     "recentEmpty": "Zatím žádné faktury",
     "upcomingEmpty": "Nic splatného do 14 dnů",
     "upcomingTitle": "Nejbližší splatnosti",
+    "remindersLink": "Upomínky",
     "sectionSurface": "Plocha",
     "sectionWidgets": "Widgety",
     "sectionHint": "Neuhrazené, splatnosti a poslední doklady.",
@@ -1117,7 +1123,8 @@
     "placeholder": "Co si je třeba zapamatovat…",
     "titleLabel": "Název",
     "save": "Uložit",
-    "delete": "Smazat"
+    "delete": "Smazat",
+    "edit": "Upravit"
   },
   "Payments": {
     "title": "Import plateb",
@@ -1161,7 +1168,12 @@
     "psd2Description": "Náhled plateb z PSD2 sandboxu za zvolené období a spárování podle VS.",
     "psd2From": "Od",
     "psd2To": "Do",
-    "psd2Preview": "Náhled PSD2"
+    "psd2Preview": "Náhled PSD2",
+    "fxGapTitle": "{count} plateb bez kurzu",
+    "fxGapBody": "Platba je v knize. Kurzový rozdíl se doplní, až se kurz podaří stáhnout.",
+    "fxGapRefresh": "Doplnit kurz",
+    "fxGapCleared": "Kurzový rozdíl je doplněný",
+    "fxGapStill": "Kurz se stále nepodařilo načíst"
   },
   "Reminders": {
     "title": "Upomínky",
@@ -1179,6 +1191,7 @@
     "dueToday": "Splatné dnes",
     "dueInDays": "Za {count} dní",
     "notSentYet": "Ještě neodesláno",
+    "alreadyPaid": "Už uhrazeno {amount}",
     "emptyAllOk": "Všechny splatnosti jsou v pořádku. Můžeš synchronizovat stavy nebo zkontrolovat faktury.",
     "emptyHorizonBody": "V nejbližších {count} dnech nejsou splatné ani opožděné faktury.",
     "overdueToday": "Dnes po splatnosti",

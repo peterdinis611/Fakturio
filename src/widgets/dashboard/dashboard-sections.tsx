@@ -136,6 +136,7 @@ export async function DashboardSections({
               title: t("upcomingTitle"),
               empty: t("upcomingEmpty"),
               emptyHint: t("sectionHint"),
+              link: t("remindersLink"),
             }}
           />
         </MotionItem>

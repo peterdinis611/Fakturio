@@ -107,8 +107,15 @@ function ReminderRow({
             {daysLabel(r, tr)}
           </p>
           <p className="money text-[15px] text-ink">
-            {formatMoney(r.total, r.currency, locale)}
+            {formatMoney(r.amountOutstanding ?? r.total, r.currency, locale)}
           </p>
+          {(r.amountPaid ?? 0) > 0 ? (
+            <p className="mt-0.5 text-[11px] text-faint">
+              {tr("alreadyPaid", {
+                amount: formatMoney(r.amountPaid, r.currency, locale),
+              })}
+            </p>
+          ) : null}
           <p className="mt-0.5 text-[11px] text-faint">
             {r.reminderCount > 0
               ? `${tr("sentTimes", { count: r.reminderCount })}${
@@ -186,8 +193,9 @@ export default async function RemindersPage({
 
   const overdue = reminders.filter((r) => r.isOverdue);
   const upcoming = reminders.filter((r) => !r.isOverdue);
-  const overdueSum = overdue.reduce((s, r) => s + r.total, 0);
-  const upcomingSum = upcoming.reduce((s, r) => s + r.total, 0);
+  const openAmount = (r: InvoiceReminder) => r.amountOutstanding ?? r.total;
+  const overdueSum = overdue.reduce((s, r) => s + openAmount(r), 0);
+  const upcomingSum = upcoming.reduce((s, r) => s + openAmount(r), 0);
   const currency = reminders[0]?.currency ?? "EUR";
 
   return (

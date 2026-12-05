@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getAccessToken, withAccessToken } from "@/shared/auth/session";
 import { getCompanySummary } from "@/features/company/api/company";
@@ -22,8 +22,9 @@ export type DashboardData = Awaited<ReturnType<typeof loadDashboard>>;
 
 async function loadDashboardCached(accessToken: string, year: number) {
   "use cache";
-  cacheLife("hours");
-  return withAccessToken(accessToken || null, () =>
+  cacheTag("reports", "invoices", "reminders");
+  try {
+    const data = await withAccessToken(accessToken || null, () =>
     Promise.all([
       getReportOverview(),
       listInvoices({ page: 1, pageSize: 8 }),
@@ -57,7 +58,13 @@ async function loadDashboardCached(accessToken: string, year: number) {
         vat,
       }),
     ),
-  );
+    );
+    cacheLife("hours");
+    return data;
+  } catch (error) {
+    cacheLife({ stale: 0, revalidate: 30, expire: 60 });
+    throw error;
+  }
 }
 
 /** Kick off all dashboard fetches in parallel (safe to start before Suspense). */

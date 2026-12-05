@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { getCompany } from "@/features/company/api/company";
 import { CompanyNotReadyGate } from "@/features/company/ui/company-not-ready-gate";
 import { PageHeader } from "@/widgets/app-shell/page-header";
+import { listFxPending } from "@/features/payments/api/payments";
+import { FxGapNotice } from "@/features/payments/ui/fx-gap-notice";
 import { PaymentImportPanel } from "@/features/payments/ui/payment-import";
 import { currentCalendar } from "@/shared/lib/calendar";
 
@@ -17,9 +19,10 @@ export async function generateMetadata() {
 
 export default async function PaymentImportPage() {
   const t = await getTranslations("Payments");
-  const [company, calendar] = await Promise.all([
+  const [company, calendar, fxPending] = await Promise.all([
     getCompany(),
     currentCalendar(),
+    listFxPending().catch(() => []),
   ]);
 
   if (!company.completeness.isReadyToInvoice) {
@@ -34,6 +37,7 @@ export default async function PaymentImportPage() {
   return (
     <div>
       <PageHeader title={t("title")} description={t("description")} />
+      <FxGapNotice payments={fxPending} />
       <PaymentImportPanel
         initialFrom={calendar.monthStart}
         initialTo={calendar.today}

@@ -9,7 +9,17 @@ export function newDocumentHref(
   flow: DocumentFlow,
   type?: InvoiceDocumentType,
   status?: InvoiceStatus,
-): { href: string; labelKey: string } | null {
+): {
+  href: string;
+  labelKey:
+    | "newExpense"
+    | "newInvoice"
+    | "newExpenseProforma"
+    | "newProforma"
+    | "newQuote"
+    | "newDeliveryNote"
+    | "newSalesOrder";
+} | null {
   const base = flow === "Received" ? "/expenses/new" : "/invoices/new";
   if (type === "CreditNote") return null;
 

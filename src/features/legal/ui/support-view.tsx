@@ -12,7 +12,7 @@ export async function SupportView({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "Support" });
   const legal = getSiteLegal();
 
-  const bullets = (key: string) => {
+  const bullets = (key: `sections.${(typeof SECTION_IDS)[number]}.items`) => {
     const raw = t.raw(key);
     return Array.isArray(raw) ? (raw as string[]) : [];
   };

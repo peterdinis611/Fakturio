@@ -144,7 +144,7 @@ export function NotesBoard({ items }: Props) {
                   size="icon-sm"
                   variant="ghost"
                   disabled={pending}
-                  aria-label="Upraviť"
+                  aria-label={t("edit")}
                   onClick={() => setEditItem(note)}
                 >
                   <Pencil className="size-3.5" />

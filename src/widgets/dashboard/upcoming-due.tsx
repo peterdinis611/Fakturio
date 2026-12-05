@@ -16,6 +16,7 @@ type Props = {
     title: string;
     empty: string;
     emptyHint: string;
+    link: string;
   };
 };
 
@@ -28,7 +29,7 @@ export function UpcomingDue({ reminders, locale, t, labels }: Props) {
           href="/reminders"
           className="text-[13px] font-medium text-ink underline-offset-2 hover:underline"
         >
-          Upomienky
+          {labels.link}
         </Link>
       </div>
       {reminders.length === 0 ? (
@@ -83,7 +84,7 @@ export function UpcomingDue({ reminders, locale, t, labels }: Props) {
                   r.isOverdue ? "text-negative" : "text-ink",
                 )}
               >
-                {formatMoney(r.total, r.currency, locale)}
+                {formatMoney(r.amountOutstanding ?? r.total, r.currency, locale)}
               </span>
             </li>
           ))}

@@ -104,10 +104,47 @@ export const confirmPaymentImportAction = actionClient
         },
       );
       revalidateTag("invoices", "max");
+      revalidateTag("reports", "max");
+      revalidateTag("reminders", "max");
       revalidateTag("audit-logs", "max");
       revalidatePath("/invoices");
+      revalidatePath("/dashboard");
       revalidatePath("/payments/import");
       revalidatePath("/logs");
+      return data;
+    } catch (error) {
+      if (isApiError(error)) throw new ActionError(error.message);
+      throw error;
+    }
+  });
+
+export type FxPendingPayment = {
+  id: string;
+  invoiceId: string | null;
+  invoiceNumber: string | null;
+  amount: number;
+  currency: string;
+  paidAt: string;
+  fxPending: boolean;
+};
+
+export async function listFxPending() {
+  return apiFetch<FxPendingPayment[]>("/api/payments/fx-pending");
+}
+
+export const refreshFxAction = actionClient
+  .inputSchema(z.object({ id: z.string().uuid() }))
+  .action(async ({ parsedInput }) => {
+    try {
+      const data = await apiFetch<{
+        payment: FxPendingPayment;
+        fxWarning: string | null;
+      }>(`/api/payments/${parsedInput.id}/refresh-fx`, { method: "POST" });
+      revalidateTag("invoices", "max");
+      revalidateTag("reports", "max");
+      revalidateTag("reminders", "max");
+      revalidatePath("/dashboard");
+      revalidatePath("/payments/import");
       return data;
     } catch (error) {
       if (isApiError(error)) throw new ActionError(error.message);

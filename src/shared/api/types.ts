@@ -427,6 +427,8 @@ export type InvoiceReminder = {
   dueDate: string;
   currency: string;
   total: number;
+  amountPaid: number;
+  amountOutstanding: number;
   isOverdue: boolean;
   daysUntilDue: number;
   reminderCount: number;

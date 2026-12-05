@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { CheckIcon, ChevronsUpDownIcon, SearchIcon } from "@/shared/icons";
 import {
   countriesForSelect,
@@ -53,6 +54,7 @@ export function PhoneInput({
   placeholder,
   ...props
 }: Props) {
+  const t = useTranslations("Common");
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [dialCountry, setDialCountry] = React.useState(
@@ -140,18 +142,18 @@ export function PhoneInput({
               ref={searchRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Hľadaj krajinu alebo predvoľbu…"
+              placeholder={t("countrySearch")}
               className="h-7 w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-faint"
             />
           </div>
           <ul
             role="listbox"
-            aria-label="Predvoľba krajiny"
+            aria-label={t("countryCode")}
             className="max-h-64 overflow-y-auto overscroll-contain py-1"
           >
             {filtered.length === 0 ? (
               <li className="px-3 py-6 text-center text-[13px] text-muted-foreground">
-                Žiadna krajina
+                {t("countryEmpty")}
               </li>
             ) : (
               filtered.map((opt) => {

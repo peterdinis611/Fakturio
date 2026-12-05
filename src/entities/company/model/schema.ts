@@ -92,4 +92,4 @@ export const INVOICE_PDF_TEMPLATES = [
   { value: "classic" as const, labelKey: "pdfTemplateClassic", bodyKey: "pdfTemplateClassicBody" },
   { value: "modern" as const, labelKey: "pdfTemplateModern", bodyKey: "pdfTemplateModernBody" },
   { value: "compact" as const, labelKey: "pdfTemplateCompact", bodyKey: "pdfTemplateCompactBody" },
-];
+] as const;

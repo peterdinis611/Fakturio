@@ -30,7 +30,7 @@ export async function PrivacyPolicyView({ locale }: { locale: string }) {
   const legal = getSiteLegal();
   const effective = formatLegalDate(legal.effectiveDateIso, locale);
 
-  const bullets = (key: string) => {
+  const bullets = (key: `sections.${SectionId}.items`) => {
     const raw = t.raw(key);
     return Array.isArray(raw) ? (raw as string[]) : [];
   };

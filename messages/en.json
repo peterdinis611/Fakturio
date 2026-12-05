@@ -51,7 +51,11 @@
     "settings": "Settings",
     "pickDate": "Pick a date",
     "clear": "Clear",
-    "today": "Today"
+    "today": "Today",
+    "scrollToTop": "Back to top",
+    "countryCode": "Country code",
+    "countrySearch": "Search country or dial code…",
+    "countryEmpty": "No country"
   },
   "CompanySwitcher": {
     "title": "Active company",
@@ -783,6 +787,7 @@
     "navFeatures": "Features",
     "navAudience": "Who it's for",
     "navSteps": "How it works",
+    "stagesAria": "Invoice lifecycle",
     "navFaq": "FAQ",
     "navStart": "Start",
     "signIn": "Sign in",
@@ -922,6 +927,7 @@
     "recentEmpty": "No invoices yet",
     "upcomingEmpty": "Nothing due in 14 days",
     "upcomingTitle": "Upcoming due dates",
+    "remindersLink": "Reminders",
     "sectionSurface": "Surface",
     "sectionWidgets": "Widgets",
     "sectionHint": "Unpaid balances, due dates and recent documents.",
@@ -1117,7 +1123,8 @@
     "placeholder": "What to remember…",
     "titleLabel": "Title",
     "save": "Save",
-    "delete": "Delete"
+    "delete": "Delete",
+    "edit": "Edit"
   },
   "Payments": {
     "title": "Payment import",
@@ -1161,7 +1168,12 @@
     "psd2Description": "Preview payments from the PSD2 sandbox for a date range and match by variable symbol.",
     "psd2From": "From",
     "psd2To": "To",
-    "psd2Preview": "PSD2 preview"
+    "psd2Preview": "PSD2 preview",
+    "fxGapTitle": "{count} payments without a rate",
+    "fxGapBody": "The payment is in the ledger. The exchange difference is filled in once the rate can be loaded.",
+    "fxGapRefresh": "Fill in the rate",
+    "fxGapCleared": "Exchange difference filled in",
+    "fxGapStill": "The rate still could not be loaded"
   },
   "Reminders": {
     "title": "Reminders",
@@ -1179,6 +1191,7 @@
     "dueToday": "Due today",
     "dueInDays": "In {count} days",
     "notSentYet": "Not sent yet",
+    "alreadyPaid": "Already paid {amount}",
     "emptyAllOk": "All due dates look fine. You can sync statuses or review invoices.",
     "emptyHorizonBody": "No due or overdue invoices in the next {count} days.",
     "overdueToday": "Overdue today",

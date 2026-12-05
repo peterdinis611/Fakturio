@@ -23,7 +23,7 @@ export async function TermsView({ locale }: { locale: string }) {
   const legal = getSiteLegal();
   const effective = formatLegalDate(legal.effectiveDateIso, locale);
 
-  const bullets = (key: string) => {
+  const bullets = (key: `sections.${(typeof SECTION_IDS)[number]}.items`) => {
     const raw = t.raw(key);
     return Array.isArray(raw) ? (raw as string[]) : [];
   };

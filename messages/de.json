@@ -51,7 +51,11 @@
     "settings": "Einstellungen",
     "pickDate": "Datum wählen",
     "clear": "Löschen",
-    "today": "Heute"
+    "today": "Heute",
+    "scrollToTop": "Nach oben",
+    "countryCode": "Ländervorwahl",
+    "countrySearch": "Land oder Vorwahl suchen…",
+    "countryEmpty": "Kein Land"
   },
   "CompanySwitcher": {
     "title": "Aktive Firma",
@@ -783,6 +787,7 @@
     "navFeatures": "Funktionen",
     "navAudience": "Für wen",
     "navSteps": "So geht's",
+    "stagesAria": "Lebenszyklus der Rechnung",
     "navFaq": "FAQ",
     "navStart": "Loslegen",
     "signIn": "Anmelden",
@@ -922,6 +927,7 @@
     "recentEmpty": "Noch keine Rechnungen",
     "upcomingEmpty": "Nichts fällig in den nächsten 14 Tagen",
     "upcomingTitle": "Nächste Fälligkeiten",
+    "remindersLink": "Mahnungen",
     "sectionSurface": "Oberfläche",
     "sectionWidgets": "Widgets",
     "sectionHint": "Offene Beträge, Fälligkeiten und letzte Belege.",
@@ -1117,7 +1123,8 @@
     "placeholder": "Woran du dich erinnern willst…",
     "titleLabel": "Titel",
     "save": "Speichern",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "edit": "Bearbeiten"
   },
   "Payments": {
     "title": "Zahlungsimport",
@@ -1161,7 +1168,12 @@
     "psd2Description": "Zahlungen aus der PSD2-Sandbox für einen Zeitraum laden und per Verwendungszweck zuordnen.",
     "psd2From": "Von",
     "psd2To": "Bis",
-    "psd2Preview": "PSD2-Vorschau"
+    "psd2Preview": "PSD2-Vorschau",
+    "fxGapTitle": "{count} Zahlungen ohne Kurs",
+    "fxGapBody": "Die Zahlung steht im Buch. Die Kursdifferenz wird ergänzt, sobald der Kurs geladen werden kann.",
+    "fxGapRefresh": "Kurs ergänzen",
+    "fxGapCleared": "Kursdifferenz ergänzt",
+    "fxGapStill": "Der Kurs konnte weiterhin nicht geladen werden"
   },
   "Reminders": {
     "title": "Mahnungen",
@@ -1179,6 +1191,7 @@
     "dueToday": "Heute fällig",
     "dueInDays": "In {count} Tagen",
     "notSentYet": "Noch nicht gesendet",
+    "alreadyPaid": "Bereits bezahlt {amount}",
     "emptyAllOk": "Alle Fälligkeiten sind in Ordnung. Du kannst Status synchronisieren oder Rechnungen prüfen.",
     "emptyHorizonBody": "In den nächsten {count} Tagen sind keine fälligen oder überfälligen Rechnungen vorhanden.",
     "overdueToday": "Heute überfällig",

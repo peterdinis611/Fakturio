@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ArrowUp } from "@/shared/icons";
 import { cn } from "@/shared/lib/utils";
 
@@ -18,6 +19,7 @@ export function ScrollRestoration() {
 
 /** Floating control after the user scrolls down. */
 export function ScrollToTopButton() {
+  const t = useTranslations("Common");
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -30,7 +32,10 @@ export function ScrollToTopButton() {
   return (
     <button
       type="button"
-      aria-label="Nahor"
+      aria-label={t("scrollToTop")}
+      tabIndex={visible ? 0 : -1}
+      aria-hidden={!visible}
+      inert={!visible}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       className={cn(
         "fixed right-4 bottom-4 z-50 inline-flex size-11 items-center justify-center rounded-[4px]",
