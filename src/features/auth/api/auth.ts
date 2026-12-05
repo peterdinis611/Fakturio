@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { apiFetch } from "@/shared/api/client";
@@ -136,9 +137,14 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
     return await apiFetch<AppUser>("/api/auth/me", {
       next: { tags: ["auth-user"], revalidate: 60 },
     });
-  } catch {
-    await clearAccessToken();
-    return null;
+  } catch (error) {
+    // Cookie writes are illegal during a Server Component render. A rejected
+    // session is dropped in the sign-out route handler instead.
+    if (isApiError(error) && (error.status === 401 || error.status === 403)) {
+      const locale = await getLocale().catch(() => "sk");
+      redirect(`/api/auth/sign-out?locale=${encodeURIComponent(locale)}`);
+    }
+    throw error;
   }
 });
 
