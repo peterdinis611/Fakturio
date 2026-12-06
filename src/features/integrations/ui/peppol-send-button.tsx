@@ -1,9 +1,9 @@
 "use client";
 
-import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { sendPeppolAction } from "@/features/integrations/api/integrations";
 import { actionErrorMessage } from "@/shared/lib/action-utils";
+import { useBusyTransition } from "@/shared/lib/use-busy-transition";
 import { toast } from "@/shared/toast";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
@@ -15,10 +15,10 @@ type Props = {
 
 export function PeppolSendButton({ invoiceId, disabled }: Props) {
   const t = useTranslations("Registry");
-  const [pending, startTransition] = useTransition();
+  const { pending, run } = useBusyTransition();
 
-  function run() {
-    startTransition(async () => {
+  function onClick() {
+    run(async () => {
       const result = await sendPeppolAction({ invoiceId });
       if (!result?.data) {
         toast.error(actionErrorMessage(result ?? {}) ?? t("peppolSendFailed"));
@@ -40,7 +40,7 @@ export function PeppolSendButton({ invoiceId, disabled }: Props) {
       variant="outline"
       size="sm"
       disabled={pending || disabled}
-      onClick={run}
+      onClick={onClick}
     >
       {pending ? (
         <Spinner size="sm" label={t("peppolSending")} />

@@ -51,22 +51,81 @@ function buildUrl(path: string, searchParams?: RequestOptions["searchParams"]) {
   return url.toString();
 }
 
+function parseRetryAfterSeconds(res: Response, body?: ApiProblem): number | undefined {
+  const fromBody = body?.retryAfterSeconds;
+  if (typeof fromBody === "number" && Number.isFinite(fromBody) && fromBody > 0) {
+    return Math.ceil(fromBody);
+  }
+
+  const header = res.headers.get("Retry-After");
+  if (!header) return undefined;
+
+  const asInt = Number.parseInt(header, 10);
+  if (Number.isFinite(asInt) && asInt > 0) return asInt;
+
+  const asDate = Date.parse(header);
+  if (!Number.isNaN(asDate)) {
+    const seconds = Math.ceil((asDate - Date.now()) / 1000);
+    return seconds > 0 ? seconds : undefined;
+  }
+
+  return undefined;
+}
+
+function withRateLimitDetail(problem: ApiProblem): ApiProblem {
+  if (problem.code !== "rate_limited" && problem.status !== 429) {
+    return problem;
+  }
+
+  const code = problem.code ?? "rate_limited";
+  const retryAfterSeconds = problem.retryAfterSeconds;
+  const detail =
+    problem.detail && /[áäčďéíľĺňóôŕšťúýžÁÄČĎÉÍĽĹŇÓÔŔŠŤÚÝŽ]/.test(problem.detail)
+      ? problem.detail
+      : retryAfterSeconds
+        ? `Príliš veľa požiadaviek. Skús znova o ${retryAfterSeconds} s.`
+        : "Príliš veľa požiadaviek. Skús znova o chvíľu.";
+
+  return {
+    ...problem,
+    code,
+    title: problem.title ?? "Príliš veľa požiadaviek",
+    detail,
+    retryAfterSeconds,
+  };
+}
+
 async function parseProblem(res: Response): Promise<ApiProblem> {
   try {
     const data = (await res.json()) as ApiProblem & {
-      extensions?: { code?: string };
+      extensions?: { code?: string; retryAfterSeconds?: number };
     };
-    return {
+    const code =
+      data.code ??
+      data.extensions?.code ??
+      (res.status === 429 ? "rate_limited" : undefined);
+    const retryAfterSeconds = parseRetryAfterSeconds(res, {
+      retryAfterSeconds:
+        data.retryAfterSeconds ?? data.extensions?.retryAfterSeconds,
+    });
+
+    return withRateLimitDetail({
       ...data,
-      code: data.code ?? data.extensions?.code,
-    };
+      status: data.status ?? res.status,
+      code,
+      retryAfterSeconds,
+    });
   } catch {
-    return {
-      title: "Požiadavka zlyhala",
-      detail: `HTTP ${res.status}`,
+    const fallback: ApiProblem = {
+      title: res.status === 429 ? "Príliš veľa požiadaviek" : "Požiadavka zlyhala",
+      detail: res.status === 429
+        ? "Príliš veľa požiadaviek. Skús znova o chvíľu."
+        : `HTTP ${res.status}`,
       status: res.status,
-      code: "bad_request",
+      code: res.status === 429 ? "rate_limited" : "bad_request",
+      retryAfterSeconds: parseRetryAfterSeconds(res),
     };
+    return withRateLimitDetail(fallback);
   }
 }
 

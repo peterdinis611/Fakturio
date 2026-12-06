@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -18,6 +18,7 @@ import {
 import { SendInvoiceEmailDialog } from "@/features/emails/ui/send-invoice-email-dialog";
 import type { Invoice } from "@/shared/api/types";
 import { actionErrorMessage } from "@/shared/lib/action-utils";
+import { useBusyTransition } from "@/shared/lib/use-busy-transition";
 import { createCancelSchema } from "@/entities/invoice/model/schema";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -44,7 +45,7 @@ export function InvoiceActions({
 }: InvoiceActionsProps) {
   const t = useTranslations("InvoiceDetail");
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const { pending, run: runBusy } = useBusyTransition();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState<string | null>(null);
@@ -58,7 +59,7 @@ export function InvoiceActions({
     action: () => Promise<{ data?: unknown; serverError?: string; validationErrors?: unknown }>,
     success: string,
   ) {
-    startTransition(async () => {
+    runBusy(async () => {
       const result = await action();
       if (!result?.data) {
         toast.error(actionErrorMessage(result ?? {}) ?? t("operationFailed"));
@@ -81,7 +82,7 @@ export function InvoiceActions({
   }
 
   function handleDuplicate() {
-    startTransition(async () => {
+    runBusy(async () => {
       const result = await duplicateInvoiceAction({ id: invoice.id });
       if (!result?.data) {
         toast.error(actionErrorMessage(result ?? {}) ?? t("duplicateFailed"));
@@ -98,7 +99,7 @@ export function InvoiceActions({
     ) {
       return;
     }
-    startTransition(async () => {
+    runBusy(async () => {
       const result = await createCreditNoteAction({ id: invoice.id });
       if (!result?.data) {
         toast.error(actionErrorMessage(result ?? {}) ?? t("creditFailed"));
@@ -115,7 +116,7 @@ export function InvoiceActions({
     ) {
       return;
     }
-    startTransition(async () => {
+    runBusy(async () => {
       const result = await finalizeProformaAction({ id: invoice.id });
       if (!result?.data) {
         toast.error(
@@ -134,7 +135,7 @@ export function InvoiceActions({
     ) {
       return;
     }
-    startTransition(async () => {
+    runBusy(async () => {
       const result = await convertDocumentAction({
         id: invoice.id,
         documentType: "Invoice",
@@ -152,7 +153,7 @@ export function InvoiceActions({
 
   function handleDelete() {
     if (!window.confirm(t("deleteDraftConfirm"))) return;
-    startTransition(async () => {
+    runBusy(async () => {
       const result = await deleteInvoiceAction({ id: invoice.id });
       if (!result?.data) {
         toast.error(actionErrorMessage(result ?? {}) ?? t("deleteFailed"));
@@ -174,7 +175,7 @@ export function InvoiceActions({
     }
     setCancelError(null);
 
-    startTransition(async () => {
+    runBusy(async () => {
       const result = await cancelInvoiceAction({
         id: invoice.id,
         reason: parsed.data.reason,

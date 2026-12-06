@@ -3,11 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "@/shared/icons";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "@/shared/toast";
 import { loginAction, registerAction } from "@/features/auth/api/auth";
 import { checkPasswordAction } from "@/features/integrations/api/integrations";
 import { actionErrorMessage } from "@/shared/lib/action-utils";
+import { useBusyTransition } from "@/shared/lib/use-busy-transition";
 import {
   evaluatePasswordRules,
   type PasswordRuleId,
@@ -44,7 +45,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const t = useTranslations("Auth");
   const tr = useTranslations("Registry");
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const { pending, run } = useBusyTransition();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -77,7 +78,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       return;
     }
 
-    startTransition(async () => {
+    run(async () => {
       if (mode === "sign-up") {
         // Soft warning only (HIBP k-anonymity via backend); never blocks sign-up.
         const check = await checkPasswordAction({ password }).catch(() => null);
@@ -294,7 +295,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               setError(null);
               setEmail("demo@fakturio.sk");
               setPassword("Demo123!");
-              startTransition(async () => {
+              run(async () => {
                 const result = await loginAction({
                   email: "demo@fakturio.sk",
                   password: "Demo123!",

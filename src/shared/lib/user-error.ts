@@ -36,6 +36,7 @@ const BY_CODE: Record<string, string> = {
   registry_unavailable: "Register je dočasne nedostupný. Skús neskôr.",
   file_too_large: "Súbor je príliš veľký (max. 2 MB).",
   invalid_file_type: "Nepodporovaný typ súboru.",
+  rate_limited: "Príliš veľa požiadaviek. Skús znova o chvíľu.",
 };
 
 const BY_EXACT_EN: Record<string, string> = {
@@ -72,6 +73,10 @@ const BY_PARTIAL_EN: Array<{ match: RegExp; message: string }> = [
   { match: /validation failed|one or more validation/i, message: "Skontroluj formulár." },
   { match: /at most 2 mb|too large|file too large/i, message: "Súbor je príliš veľký (max. 2 MB)." },
   { match: /allowed formats|invalid file/i, message: "Nepodporovaný typ súboru." },
+  {
+    match: /too many requests|rate.?limit|retry after/i,
+    message: "Príliš veľa požiadaviek. Skús znova o chvíľu.",
+  },
 ];
 
 const GENERIC_SK = "Niečo sa pokazilo. Skús znova.";
@@ -95,9 +100,16 @@ export function toUserFacingError(
   message: string | null | undefined,
   code?: string | null,
 ): string {
+  const raw = (message ?? "").trim();
+
+  // Prefer API detail with Retry-After seconds over the static fallback.
+  if (code === "rate_limited") {
+    if (raw && hasSlovakChars(raw) && !looksTechnical(raw)) return raw;
+    return BY_CODE.rate_limited;
+  }
+
   if (code && BY_CODE[code]) return BY_CODE[code];
 
-  const raw = (message ?? "").trim();
   if (!raw) return GENERIC_SK;
   if (looksTechnical(raw)) return GENERIC_SK;
 

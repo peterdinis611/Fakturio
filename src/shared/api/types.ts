@@ -606,6 +606,8 @@ export type ApiProblem = {
   errors?: Record<string, string[]>;
   type?: string;
   instance?: string;
+  /** Seconds until the rate-limit window resets (429). */
+  retryAfterSeconds?: number;
 };
 
 /** Normalized company from ARES (CZ) or ORSF / RPO + FS (SK). */
