@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "@/shared/toast";
 import { deleteNoteAction } from "@/features/notes/api/notes";
 import { NoteForm } from "@/features/notes/ui/note-form";
+import { NoteMarkdown } from "@/features/notes/ui/note-markdown";
 import {
   isRichNoteBody,
   noteBodyPlain,
@@ -122,7 +123,13 @@ export function NotesBoard({ items }: Props) {
               </CardHeader>
               <CardContent className="pt-3">
                 {noteBodyPlain(note.body) ? (
-                  isRichNoteBody(note.body) ? (
+                  note.bodyFormat === "markdown" ? (
+                    <NoteMarkdown
+                      source={note.body}
+                      clamp
+                      className="text-[13px] leading-relaxed text-muted-foreground"
+                    />
+                  ) : isRichNoteBody(note.body) ? (
                     <div
                       className="note-body note-body--clamp text-[13px] leading-relaxed text-muted-foreground"
                       dangerouslySetInnerHTML={{

@@ -18,5 +18,15 @@ test.describe("payments", () => {
     const hasCsv = await csv.isVisible().catch(() => false);
 
     expect(hasFio || hasPsd2 || hasCsv).toBeTruthy();
+
+    // Optional FX gap banner when foreign-currency payments lack a rate.
+    const fxGap = page.getByText(/bez kurzu|without a rate|ohne Kurs/i);
+    if (await fxGap.isVisible().catch(() => false)) {
+      await expect(
+        page.getByRole("button", {
+          name: /doplniť kurz|fill in the rate|kurs ergänzen/i,
+        }),
+      ).toBeVisible();
+    }
   });
 });

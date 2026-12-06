@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "@/shared/toast";
@@ -19,6 +19,7 @@ import {
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { MathExprInput } from "@/shared/ui/math-expr-input";
 import { Checkbox } from "@/shared/ui/checkbox";
 
 type Props = {
@@ -41,6 +42,7 @@ export function ServiceCatalogForm({
   const {
     register,
     handleSubmit,
+    control,
     setValue,
     watch,
     setError,
@@ -107,27 +109,42 @@ export function ServiceCatalogForm({
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="unitPrice">{t("price")}</Label>
-          <Input
-            id="unitPrice"
-            type="number"
-            min={0}
-            step="0.01"
-            className="data-num"
-            disabled={pending}
-            {...register("unitPrice")}
+          <Controller
+            control={control}
+            name="unitPrice"
+            render={({ field }) => (
+              <MathExprInput
+                id="unitPrice"
+                disabled={pending}
+                displayDecimals={2}
+                evalOptions={{ min: 0, decimals: 2 }}
+                value={field.value as number}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                title={t("mathExprHint")}
+              />
+            )}
           />
+          <p className="text-[11px] text-muted-foreground">{t("mathExprHint")}</p>
         </div>
         {isVatPayer ? (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="vatRate">{t("vat")}</Label>
-            <Input
-              id="vatRate"
-              type="number"
-              min={0}
-              max={100}
-              className="data-num"
-              disabled={pending}
-              {...register("vatRate")}
+            <Controller
+              control={control}
+              name="vatRate"
+              render={({ field }) => (
+                <MathExprInput
+                  id="vatRate"
+                  disabled={pending}
+                  displayDecimals={2}
+                  evalOptions={{ min: 0, max: 100, decimals: 2 }}
+                  value={field.value as number}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  title={t("mathExprHint")}
+                />
+              )}
             />
           </div>
         ) : null}

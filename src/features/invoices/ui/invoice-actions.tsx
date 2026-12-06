@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "@/shared/toast";
 import {
   cancelInvoiceAction,
+  convertDocumentAction,
   createCreditNoteAction,
   deleteInvoiceAction,
   duplicateInvoiceAction,
@@ -127,6 +128,28 @@ export function InvoiceActions({
     });
   }
 
+  function handleSettleAdvance() {
+    if (
+      !window.confirm(t("settleConfirm", { number: invoice.number }))
+    ) {
+      return;
+    }
+    startTransition(async () => {
+      const result = await convertDocumentAction({
+        id: invoice.id,
+        documentType: "Invoice",
+      });
+      if (!result?.data) {
+        toast.error(
+          actionErrorMessage(result ?? {}) ?? t("settleFailed"),
+        );
+        return;
+      }
+      toast.success(t("settled"));
+      router.push(`/invoices/${result.data.id}`);
+    });
+  }
+
   function handleDelete() {
     if (!window.confirm(t("deleteDraftConfirm"))) return;
     startTransition(async () => {
@@ -181,7 +204,13 @@ export function InvoiceActions({
       invoice.status === "Paid" ||
       invoice.status === "Overdue");
   const canFinalizeProforma =
+    // Creates AdvanceTaxDocument (daňový doklad k prijatej platbe), not a full FA.
     docType === "Proforma" &&
+    (invoice.status === "Issued" ||
+      invoice.status === "Paid" ||
+      invoice.status === "Overdue");
+  const canSettleAdvance =
+    docType === "AdvanceTaxDocument" &&
     (invoice.status === "Issued" ||
       invoice.status === "Paid" ||
       invoice.status === "Overdue");
@@ -231,6 +260,18 @@ export function InvoiceActions({
           onClick={handleFinalizeProforma}
         >
           {t("taxDocument")}
+        </Button>
+      ) : null}
+
+      {canSettleAdvance ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={pending}
+          onClick={handleSettleAdvance}
+        >
+          {t("settleInvoice")}
         </Button>
       ) : null}
 

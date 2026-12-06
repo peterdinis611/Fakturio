@@ -12,6 +12,7 @@ import type {
 export type DocumentNavKey =
   | "Invoice"
   | "Proforma"
+  | "AdvanceTaxDocument"
   | "DeliveryNote"
   | "SalesOrder"
   | "Quote"
@@ -44,6 +45,11 @@ function tabsFor(flow: DocumentFlow) {
   }[] = [
     { key: "Invoice", href: q(), type: "Invoice" },
     { key: "Proforma", href: q("Proforma"), type: "Proforma" },
+    {
+      key: "AdvanceTaxDocument",
+      href: q("AdvanceTaxDocument"),
+      type: "AdvanceTaxDocument",
+    },
     { key: "DeliveryNote", href: q("DeliveryNote"), type: "DeliveryNote" },
     { key: "SalesOrder", href: q("SalesOrder"), type: "SalesOrder" },
     { key: "Quote", href: q("Quote"), type: "Quote" },

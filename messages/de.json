@@ -136,7 +136,7 @@
     "auditDuplicated": "Dupliziert",
     "auditOverdueMarked": "Als überfällig markiert",
     "auditCreditNoteCreated": "Gutschrift",
-    "auditProformaFinalized": "Proforma → Rechnung",
+    "auditProformaFinalized": "Anzahlung → Steuerbeleg",
     "payBankTransfer": "Banküberweisung",
     "payBankTransferHint": "Auf das Konto",
     "payCash": "Barzahlung",
@@ -144,7 +144,8 @@
     "payCard": "Karte",
     "payCardHint": "Zahlungsterminal",
     "payOther": "Sonstige",
-    "payOtherHint": "Eigene Zahlungsart"
+    "payOtherHint": "Eigene Zahlungsart",
+    "typeAdvanceTaxDocument": "Steuerbeleg zur Anzahlung"
   },
   "Search": {
     "title": "Suche",
@@ -234,7 +235,8 @@
     "newDeliveryNote": "Neuer Lieferschein",
     "newSalesOrder": "Neuer Auftrag",
     "expenseNewHint": "Eingegangener Beleg eines Lieferanten — Serie NF / NDL / …",
-    "creditNoteHint": "Eine Gutschrift erstellst du aus einer ausgestellten Rechnung."
+    "creditNoteHint": "Eine Gutschrift erstellst du aus einer ausgestellten Rechnung.",
+    "AdvanceTaxDocument": "Steuerbelege zur Anzahlung"
   },
   "Invoices": {
     "title": "Rechnungen",
@@ -273,7 +275,11 @@
     "bulkRemindNone": "Mahnungen gehen nur an ausgestellte oder überfällige Belege.",
     "bulkRemindConfirm": "Beleg per E-Mail für {count} Rechnungen senden?",
     "bulkRemindDone": "Gesendet: {sent}. Fehlgeschlagen: {failed}.",
-    "bulkWorking": "Arbeitet…"
+    "bulkWorking": "Arbeitet…",
+    "pohodaXmlTitle": "Vorschau — Pohoda XML",
+    "pohodaXmlAll": "Stormware Pohoda dataPack — ausgestellte Rechnungen.",
+    "omegaXmlTitle": "Vorschau — Omega XML",
+    "omegaXmlAll": "KROS Omega — ausgestellte Rechnungen."
   },
   "DataTable": {
     "columns": "Spalten",
@@ -1117,11 +1123,23 @@
     "empty": "Noch keine Notizen",
     "emptyBody": "Füge deine erste Notiz hinzu — sie bleibt hier griffbereit.",
     "pin": "Oben anheften",
+    "pinHint": "Angepinnte Notizen stehen immer zuerst.",
     "added": "Notiz hinzugefügt",
     "updated": "Notiz geändert",
     "deleted": "Notiz entfernt",
     "placeholder": "Woran du dich erinnern willst…",
     "titleLabel": "Titel",
+    "bodyLabel": "Text",
+    "formatLabel": "Textformat",
+    "formatHtml": "Rich text",
+    "formatMarkdown": "Markdown",
+    "markdownPlaceholder": "# Überschrift\n\n**Fett**, *kursiv*, Listen, Links…",
+    "markdownHint": "Markdown wird als Quelle gespeichert und beim Anzeigen gerendert (TanStack Markdown).",
+    "markdownView": "Markdown-Modus",
+    "markdownWrite": "Schreiben",
+    "markdownPreview": "Vorschau",
+    "markdownEmptyPreview": "Noch nichts zur Vorschau.",
+    "bodyTooLong": "Text ist zu lang (max. 16.000 Zeichen).",
     "save": "Speichern",
     "delete": "Löschen",
     "edit": "Bearbeiten"
@@ -1319,7 +1337,17 @@
     "aging1_30": "1–30 Tage",
     "aging31_60": "31–60 Tage",
     "aging61_90": "61–90 Tage",
-    "aging90_plus": "90+ Tage"
+    "aging90_plus": "90+ Tage",
+    "pohodaXml": "Pohoda XML",
+    "pohodaXmlTitle": "Vorschau — Pohoda XML",
+    "pohodaXmlHint": "Stormware Pohoda dataPack — Import in Pohoda.",
+    "omegaXml": "Omega XML",
+    "omegaXmlTitle": "Vorschau — Omega XML",
+    "omegaXmlHint": "KROS Omega — Export ausgestellter Rechnungen.",
+    "edaneKv": "eDane KV",
+    "kontrolnyVykaz": "KV (Buchhaltung)",
+    "suhrnnyVykaz": "SV (ESL)",
+    "vatReturnsHint": "eDane KVDPHv25 für eDane-Import; KV/SV sind Arbeits-XML für die Buchhaltung."
   },
   "Services": {
     "title": "Leistungskatalog",
@@ -1339,7 +1367,8 @@
     "save": "Speichern",
     "add": "Hinzufügen",
     "edit": "Bearbeiten",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "mathExprHint": "Ausdrücke: 8*12,5 · (100+20)/2 · 2^3 — Enter / Blur berechnet."
   },
   "Onboarding": {
     "stepCompany": "Schritt 1 · Firma",
@@ -1474,7 +1503,7 @@
     "totalWithVat": "Summe inkl. MwSt.",
     "saveDraft": "Entwurf speichern",
     "documentType": "Belegart",
-    "seriesHint": "FA · ZF · CP · DL · OB — jede Serie hat eine eigene Nummerierung.",
+    "seriesHint": "FA · ZF · DD · CP · DL · OB — jede Serie hat eigene Nummerierung.",
     "newCustomer": "Neu",
     "readOnly": "Diese Rechnung kann nicht bearbeitet werden: Status {status}.",
     "requiredSupplier": "Pflichtfelder ausfüllen — Lieferant, Beschreibung und Preis.",
@@ -1496,9 +1525,9 @@
     "creditConfirm": "Gutschrift zu Rechnung {number} erstellen? Die Positionen werden auf einen neuen Beleg kopiert.",
     "creditFailed": "Gutschrift fehlgeschlagen",
     "creditNote": "Gutschrift",
-    "finalizeConfirm": "Steuerbeleg aus Anzahlung {number} ausstellen?",
-    "finalizeFailed": "Ausstellung der Rechnung fehlgeschlagen",
-    "finalized": "Rechnung aus der Anzahlung ausgestellt",
+    "finalizeConfirm": "Steuerbeleg zur erhaltenen Zahlung aus Anzahlung {number} ausstellen?",
+    "finalizeFailed": "Steuerbeleg konnte nicht erstellt werden",
+    "finalized": "Steuerbeleg zur Anzahlung ausgestellt",
     "taxDocument": "Steuerbeleg",
     "deleteFailed": "Löschen fehlgeschlagen",
     "deleted": "Entwurf gelöscht",
@@ -1528,7 +1557,12 @@
     "validationItems": "Mindestens eine Position hinzufügen",
     "cancelMin": "Ein Stornogrund ist erforderlich",
     "cancelMax": "Der Grund ist zu lang",
-    "gateBody": "Eine Rechnung braucht einen Kunden. Lege ihn hier an und mach weiter."
+    "gateBody": "Eine Rechnung braucht einen Kunden. Lege ihn hier an und mach weiter.",
+    "settleConfirm": "Abrechnung Rechnung zu Steuerbeleg {number} ausstellen?",
+    "settleFailed": "Abrechnung fehlgeschlagen",
+    "settled": "Abrechnung Rechnung ausgestellt",
+    "settleInvoice": "Abrechnung FA",
+    "mathExprHint": "Ausdrücke: 8*12,5 · (100+20)/2 · 2^3 — Enter / Blur berechnet."
   },
   "Hotkeys": {
     "lead": "Klicke auf ein Tastenkürzel und drücke die neue Kombination. Escape bricht die Aufnahme ab, Backspace hebt die Zuordnung auf.",
@@ -1824,7 +1858,8 @@
     "generateNow": "Jetzt erzeugen",
     "generated": "Entwurf {number} erstellt",
     "generateFailed": "Erzeugen fehlgeschlagen",
-    "lastInvoice": "Zuletzt"
+    "lastInvoice": "Zuletzt",
+    "mathExprHint": "Ausdrücke: 8*12,5 · (100+20)/2 · 2^3 — Enter / Blur berechnet."
   },
   "XmlViewer": {
     "open": "XML-Vorschau",
@@ -1863,5 +1898,13 @@
     "openEditorEmpty": "CSV einfügen / bearbeiten",
     "hasData": "{rows} Zeilen bereit",
     "changeCsv": "CSV bearbeiten"
+  },
+  "ExpensesOcr": {
+    "title": "Beleg scannen",
+    "hint": "PDF oder Bild — OCR schlägt Positionen vor (Ocr:Enabled in der API).",
+    "upload": "Für OCR hochladen",
+    "scanning": "Scannen…",
+    "parsed": "Erkannt ({engine})",
+    "failed": "OCR fehlgeschlagen"
   }
 }

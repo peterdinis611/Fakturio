@@ -503,13 +503,15 @@ export const lookupBankCodeAction = actionClient
   )
   .action(async ({ parsedInput }) => {
     try {
-      return await apiFetch<BankCodeLookup>("/api/integrations/bank-code", {
-        searchParams: {
-          code: parsedInput.code,
-          country: parsedInput.country.toUpperCase(),
+      return await apiFetch<BankCodeLookup>(
+        `/api/banks/${encodeURIComponent(parsedInput.code)}`,
+        {
+          searchParams: {
+            country: parsedInput.country.toUpperCase(),
+          },
+          cache: "no-store",
         },
-        cache: "no-store",
-      });
+      );
     } catch (error) {
       if (isApiError(error)) throw new ActionError(error.message || "Kód banky sa nepodarilo overiť.");
       throw new ActionError("Kód banky sa nepodarilo overiť.");
@@ -524,7 +526,7 @@ export const listBankCodesAction = actionClient
   )
   .action(async ({ parsedInput }) => {
     try {
-      return await apiFetch<BankCodeList>("/api/integrations/bank-codes", {
+      return await apiFetch<BankCodeList>("/api/banks", {
         searchParams: { country: parsedInput.country.toUpperCase() },
         cache: "no-store",
       });

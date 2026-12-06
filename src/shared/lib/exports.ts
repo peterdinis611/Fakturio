@@ -36,6 +36,26 @@ export function moneyS3ExportHref(params?: { from?: string; to?: string }) {
   return withRange("/api/exports/money-s3", params);
 }
 
+export function pohodaExportHref(params?: { from?: string; to?: string }) {
+  return withRange("/api/exports/pohoda", params);
+}
+
+export function omegaExportHref(params?: { from?: string; to?: string }) {
+  return withRange("/api/exports/omega", params);
+}
+
+export function edaneKontrolnyVykazHref(year: number, month: number) {
+  return `/api/exports/edane/kontrolny-vykaz?year=${year}&month=${month}`;
+}
+
+export function kontrolnyVykazHref(year: number, month: number) {
+  return `/api/exports/kontrolny-vykaz?year=${year}&month=${month}`;
+}
+
+export function suhrnnyVykazHref(year: number, month: number) {
+  return `/api/exports/suhrnny-vykaz?year=${year}&month=${month}`;
+}
+
 export function accountantPackHref(params?: { from?: string; to?: string }) {
   return withRange("/api/exports/accountant-pack", params);
 }

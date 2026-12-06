@@ -29,6 +29,8 @@ import {
   expensesExportHref,
   invoicesExportHref,
   moneyS3ExportHref,
+  omegaExportHref,
+  pohodaExportHref,
 } from "@/shared/lib/exports";
 
 /** Catalog page size — server `search` filters the full set; fuzzy refines the page. */
@@ -147,6 +149,18 @@ async function DocumentsCatalogBody({ flow, searchParams, dataPromise }: Props) 
                     title={t("xmlTitle")}
                     description={t("xmlAll")}
                     fileName="money-s3.xml"
+                  />
+                  <XmlPreview
+                    href={pohodaExportHref()}
+                    title={t("pohodaXmlTitle")}
+                    description={t("pohodaXmlAll")}
+                    fileName="pohoda.xml"
+                  />
+                  <XmlPreview
+                    href={omegaExportHref()}
+                    title={t("omegaXmlTitle")}
+                    description={t("omegaXmlAll")}
+                    fileName="omega.xml"
                   />
                   <Button asChild variant="ghost" size="sm">
                     <a href={invoicesExportHref({ status })} download>

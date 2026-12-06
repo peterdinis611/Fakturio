@@ -7,6 +7,7 @@ import { z } from "zod";
 import { apiFetch } from "@/shared/api/client";
 import { isApiError } from "@/shared/api/errors";
 import type {
+  ConvertDocumentInput,
   CreateInvoiceInput,
   Invoice,
   InvoiceDocumentType,
@@ -342,6 +343,41 @@ export const finalizeProformaAction = actionClient
         `/api/invoices/${id}/finalize-proforma`,
         { method: "POST", body: {} },
       );
+      revalidateInvoices(id);
+      revalidateInvoices(data.id);
+      revalidateTag("audit-logs", "max");
+      return data;
+    } catch (error) {
+      if (isApiError(error)) throw new ActionError(error.message);
+      throw error;
+    }
+  });
+
+export const convertDocumentAction = actionClient
+  .inputSchema(
+    z.object({
+      id: z.string().uuid(),
+      documentType: z.enum([
+        "Invoice",
+        "DeliveryNote",
+        "SalesOrder",
+        "Proforma",
+        "Quote",
+        "CreditNote",
+        "AdvanceTaxDocument",
+      ]),
+      issueDate: z.string().optional().nullable(),
+      dueDate: z.string().optional().nullable(),
+      notes: z.string().optional().nullable(),
+    }),
+  )
+  .action(async ({ parsedInput }) => {
+    const { id, ...body } = parsedInput;
+    try {
+      const data = await apiFetch<Invoice>(`/api/invoices/${id}/convert`, {
+        method: "POST",
+        body: body as ConvertDocumentInput,
+      });
       revalidateInvoices(id);
       revalidateInvoices(data.id);
       revalidateTag("audit-logs", "max");

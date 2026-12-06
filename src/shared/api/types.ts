@@ -11,7 +11,8 @@ export type InvoiceDocumentType =
   | "CreditNote"
   | "Quote"
   | "DeliveryNote"
-  | "SalesOrder";
+  | "SalesOrder"
+  | "AdvanceTaxDocument";
 
 export type DocumentFlow = "Issued" | "Received";
 
@@ -351,6 +352,37 @@ export type InvoiceItemInput = {
   quantity: number;
   unitPrice: number;
   vatRate?: number | null;
+};
+
+export type ExpenseOcrLineSuggestion = {
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  vatRate: number;
+};
+
+export type ExpenseOcrResponse = {
+  supplierName: string | null;
+  supplierIco: string | null;
+  supplierDic: string | null;
+  supplierIcDph: string | null;
+  invoiceNumber: string | null;
+  issueDate: string | null;
+  dueDate: string | null;
+  currency: string;
+  subtotal: number | null;
+  vatTotal: number | null;
+  total: number | null;
+  lines: ExpenseOcrLineSuggestion[];
+  engine: string;
+  rawTextExcerpt: string | null;
+};
+
+export type ConvertDocumentInput = {
+  documentType: InvoiceDocumentType;
+  issueDate?: string | null;
+  dueDate?: string | null;
+  notes?: string | null;
 };
 
 export type CreateInvoiceInput = {
@@ -1117,10 +1149,14 @@ export type AppUser = {
   isAdmin?: boolean;
 };
 
+export type NoteBodyFormat = "html" | "markdown";
+
 export type Note = {
   id: string;
   title: string;
   body: string;
+  /** TipTap HTML or Markdown source. Older records may omit → treat as html. */
+  bodyFormat?: NoteBodyFormat;
   isPinned: boolean;
   createdAt: string;
   updatedAt: string;

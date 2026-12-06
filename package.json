@@ -15,7 +15,9 @@
     "start": "next start",
     "lint": "eslint",
     "test:e2e": "playwright test",
-    "test:e2e:install": "playwright install chromium"
+    "test:e2e:install": "playwright install chromium",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -25,7 +27,7 @@
     "@microsoft/signalr": "^10.0.11",
     "@mui/icons-material": "^9.5.0",
     "@mui/material": "^9.5.0",
-    "@tanstack/markdown": "^1.0.0",
+    "@tanstack/markdown": "^1.2.1",
     "@tanstack/react-hotkeys": "^0.20.1",
     "@tanstack/react-pacer": "^0.24.1",
     "@tanstack/react-table": "^8.21.3",
@@ -58,11 +60,12 @@
     "fuse.js": "^7.5.0",
     "isomorphic-dompurify": "^4.7.0",
     "jose": "^6.2.17",
+    "mathjs": "^15.3.0",
     "motion": "^14.6.0",
     "next": "^16.5.0",
     "next-intl": "^4.14.9",
     "next-safe-action": "^8.7.3",
-    "pulsoicon-react": "^6.2.0",
+    "pulsoicon-react": "^6.2.1",
     "ra-data-simple-rest": "^5.15.7",
     "react": "19.3.0",
     "react-admin": "^5.15.7",
@@ -88,6 +91,8 @@
     "eslint": "^9",
     "eslint-config-next": "^16.5.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

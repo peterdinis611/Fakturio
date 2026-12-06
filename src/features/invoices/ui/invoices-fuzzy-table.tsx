@@ -67,6 +67,7 @@ const DOC_TYPES: InvoiceDocumentType[] = [
   "Quote",
   "DeliveryNote",
   "SalesOrder",
+  "AdvanceTaxDocument",
 ];
 
 type Props = {

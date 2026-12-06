@@ -27,6 +27,14 @@ export async function listNotes(params?: {
   });
 }
 
+function prepareBody(body: string | undefined, format: "html" | "markdown") {
+  const raw = body || "";
+  if (format === "markdown") {
+    return raw.replace(/\0/g, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+  }
+  return sanitizeNoteHtml(raw);
+}
+
 function mapApiFieldErrors(error: unknown): never | void {
   if (!isApiError(error)) return;
   const fields = error.fieldErrors();
@@ -47,11 +55,13 @@ export const createNoteAction = actionClient
   .inputSchema(noteSchema)
   .action(async ({ parsedInput }) => {
     try {
+      const bodyFormat = parsedInput.bodyFormat ?? "html";
       const data = await apiFetch<Note>("/api/notes", {
         method: "POST",
         body: {
           title: parsedInput.title,
-          body: sanitizeNoteHtml(parsedInput.body || ""),
+          body: prepareBody(parsedInput.body, bodyFormat),
+          bodyFormat,
           isPinned: parsedInput.isPinned,
         },
       });
@@ -70,11 +80,13 @@ export const updateNoteAction = actionClient
   .action(async ({ parsedInput }) => {
     const { id, ...body } = parsedInput;
     try {
+      const bodyFormat = body.bodyFormat ?? "html";
       const data = await apiFetch<Note>(`/api/notes/${id}`, {
         method: "PUT",
         body: {
           title: body.title,
-          body: sanitizeNoteHtml(body.body || ""),
+          body: prepareBody(body.body, bodyFormat),
+          bodyFormat,
           isPinned: body.isPinned,
         },
       });

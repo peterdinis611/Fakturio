@@ -160,6 +160,7 @@ const documentTypeLabels: Record<
     Quote: "Cenová ponuka",
     DeliveryNote: "Dodací list",
     SalesOrder: "Objednávka",
+    AdvanceTaxDocument: "Daňový doklad k zálohovej",
   },
   en: {
     Invoice: "Invoice",
@@ -168,6 +169,7 @@ const documentTypeLabels: Record<
     Quote: "Quote",
     DeliveryNote: "Delivery note",
     SalesOrder: "Sales order",
+    AdvanceTaxDocument: "Advance tax document",
   },
   cs: {
     Invoice: "Faktura",
@@ -176,6 +178,7 @@ const documentTypeLabels: Record<
     Quote: "Cenová nabídka",
     DeliveryNote: "Dodací list",
     SalesOrder: "Objednávka",
+    AdvanceTaxDocument: "Daňový doklad k zálohové",
   },
   de: {
     Invoice: "Rechnung",
@@ -184,6 +187,7 @@ const documentTypeLabels: Record<
     Quote: "Angebot",
     DeliveryNote: "Lieferschein",
     SalesOrder: "Auftrag",
+    AdvanceTaxDocument: "Steuerbeleg zur Anzahlung",
   },
 };
 

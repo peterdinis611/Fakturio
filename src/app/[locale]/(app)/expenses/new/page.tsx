@@ -3,7 +3,7 @@ import { listCustomers } from "@/features/customers/api/customers";
 import { getCompany } from "@/features/company/api/company";
 import { CompanyNotReadyGate } from "@/features/company/ui/company-not-ready-gate";
 import { listServices } from "@/features/services/api/services";
-import { InvoiceForm } from "@/features/invoices/ui/invoice-form";
+import { ExpenseCreateForm } from "@/features/expenses/ui/expense-create-form";
 import { NewInvoiceNeedsCustomer } from "@/features/invoices/ui/new-invoice-gate";
 import { PageHeader } from "@/widgets/app-shell/page-header";
 import { currentCalendar } from "@/shared/lib/calendar";
@@ -78,7 +78,7 @@ export default async function NewExpensePage({
           </>
         }
       />
-      <InvoiceForm
+      <ExpenseCreateForm
         customers={customers.items.map((c) => ({
           id: c.id,
           name: c.name,
@@ -87,7 +87,6 @@ export default async function NewExpensePage({
         }))}
         defaultCustomerId={sp.customerId}
         defaultDocumentType={documentType}
-        defaultFlow="Received"
         catalogItems={services.items}
         today={calendar.today}
         companyDefaults={{

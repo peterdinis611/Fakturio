@@ -51,6 +51,7 @@ import { CurrencySelect } from "@/shared/ui/currency-select";
 import { DatePicker } from "@/shared/ui/date-picker";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { MathExprInput } from "@/shared/ui/math-expr-input";
 import { PaymentMethodSelect } from "@/shared/ui/payment-method-select";
 import { Textarea } from "@/shared/ui/textarea";
 import {
@@ -110,19 +111,20 @@ function toFormValues(
 ): InvoiceFormInput {
   const dueDays = companyDefaults?.defaultDueDays ?? 14;
 
-  if (initial?.id) {
+  if (initial?.id || (initial && initial.items.length > 0)) {
     return {
-      customerId: initial.customerId,
-      issueDate: dateInputValue(initial.issueDate),
-      dueDate: dateInputValue(initial.dueDate),
+      customerId: initial.customerId || defaultCustomerId || "",
+      issueDate: dateInputValue(initial.issueDate) || today,
+      dueDate: dateInputValue(initial.dueDate) || addDaysIso(today, dueDays),
       deliveryDate: dateInputValue(initial.deliveryDate),
-      currency: initial.currency,
+      currency: initial.currency || companyDefaults?.defaultCurrency || "EUR",
       variableSymbol: initial.variableSymbol ?? "",
       constantSymbol: initial.constantSymbol ?? "",
       specificSymbol: initial.specificSymbol ?? "",
-      paymentMethod: initial.paymentMethod ?? "",
-      bankIban: initial.bankIban ?? "",
-      bankBic: initial.bankBic ?? "",
+      paymentMethod:
+        initial.paymentMethod ?? companyDefaults?.defaultPaymentMethod ?? "",
+      bankIban: initial.bankIban ?? companyDefaults?.bankIban ?? "",
+      bankBic: initial.bankBic ?? companyDefaults?.bankBic ?? "",
       notes: initial.notes ?? "",
       items: initial.items.map((item) => ({
         description: item.description,
@@ -424,7 +426,10 @@ export function InvoiceForm({
             ...payload,
             status: status ?? "Draft",
             documentType:
-              documentType === "CreditNote" ? "Invoice" : documentType,
+              documentType === "CreditNote" ||
+              documentType === "AdvanceTaxDocument"
+                ? "Invoice"
+                : documentType,
             flow: defaultFlow,
           });
 
@@ -794,6 +799,7 @@ export function InvoiceForm({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-heading text-sm font-medium">{t("items")}</h2>
+            <p className="mt-0.5 text-[11px] text-faint">{t("mathExprHint")}</p>
             {!readOnly && (saveHint || addLineHint || removeLineHint) ? (
               <p className="mt-0.5 text-[11px] text-faint">
                 {[
@@ -889,41 +895,62 @@ export function InvoiceForm({
               </div>
               <div className={cn(fieldClass, "sm:col-span-2")}>
                 <Label htmlFor={`items.${index}.quantity`}>{t("qty")}</Label>
-                <Input
-                  id={`items.${index}.quantity`}
-                  type="number"
-                  min={0}
-                  step="any"
-                  className="data-num"
-                  disabled={readOnly || pending}
-                  {...register(`items.${index}.quantity`)}
+                <Controller
+                  control={control}
+                  name={`items.${index}.quantity`}
+                  render={({ field }) => (
+                    <MathExprInput
+                      id={`items.${index}.quantity`}
+                      disabled={readOnly || pending}
+                      displayDecimals={4}
+                      evalOptions={{ min: 0, decimals: 4 }}
+                      value={field.value as number}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      title={t("mathExprHint")}
+                    />
+                  )}
                 />
                 <FieldError message={errors.items?.[index]?.quantity?.message} />
               </div>
               <div className={cn(fieldClass, "sm:col-span-2")}>
                 <Label htmlFor={`items.${index}.unitPrice`}>{t("unitPrice")}</Label>
-                <Input
-                  id={`items.${index}.unitPrice`}
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  className="data-num"
-                  disabled={readOnly || pending}
-                  {...register(`items.${index}.unitPrice`)}
+                <Controller
+                  control={control}
+                  name={`items.${index}.unitPrice`}
+                  render={({ field }) => (
+                    <MathExprInput
+                      id={`items.${index}.unitPrice`}
+                      disabled={readOnly || pending}
+                      displayDecimals={2}
+                      evalOptions={{ min: 0, decimals: 2 }}
+                      value={field.value as number}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      title={t("mathExprHint")}
+                    />
+                  )}
                 />
                 <FieldError message={errors.items?.[index]?.unitPrice?.message} />
               </div>
               {isVatPayer ? (
                 <div className={cn(fieldClass, "sm:col-span-1")}>
                   <Label htmlFor={`items.${index}.vatRate`}>{t("vatShort")}</Label>
-                  <Input
-                    id={`items.${index}.vatRate`}
-                    type="number"
-                    min={0}
-                    max={100}
-                    className="data-num"
-                    disabled={readOnly || pending}
-                    {...register(`items.${index}.vatRate`)}
+                  <Controller
+                    control={control}
+                    name={`items.${index}.vatRate`}
+                    render={({ field }) => (
+                      <MathExprInput
+                        id={`items.${index}.vatRate`}
+                        disabled={readOnly || pending}
+                        displayDecimals={2}
+                        evalOptions={{ min: 0, max: 100, decimals: 2 }}
+                        value={field.value as number}
+                        onValueChange={field.onChange}
+                        onBlur={field.onBlur}
+                        title={t("mathExprHint")}
+                      />
+                    )}
                   />
                 </div>
               ) : null}

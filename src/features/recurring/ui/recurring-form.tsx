@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "@/shared/icons";
 import { useTranslations } from "next-intl";
@@ -20,6 +20,7 @@ import { actionErrorMessage } from "@/shared/lib/action-utils";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { MathExprInput } from "@/shared/ui/math-expr-input";
 import type { CustomerLookupItem, ServiceCatalogItem } from "@/shared/api/types";
 
 type Props = {
@@ -234,19 +235,33 @@ export function RecurringForm({
               {...form.register(`items.${index}.description`)}
             />
             <Input placeholder={t("unit")} {...form.register(`items.${index}.unit`)} />
-            <Input
-              type="number"
-              step="any"
-              {...form.register(`items.${index}.quantity`, {
-                valueAsNumber: true,
-              })}
+            <Controller
+              control={form.control}
+              name={`items.${index}.quantity`}
+              render={({ field }) => (
+                <MathExprInput
+                  displayDecimals={4}
+                  evalOptions={{ min: 0, decimals: 4 }}
+                  value={field.value as number}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  title={t("mathExprHint")}
+                />
+              )}
             />
-            <Input
-              type="number"
-              step="any"
-              {...form.register(`items.${index}.unitPrice`, {
-                valueAsNumber: true,
-              })}
+            <Controller
+              control={form.control}
+              name={`items.${index}.unitPrice`}
+              render={({ field }) => (
+                <MathExprInput
+                  displayDecimals={2}
+                  evalOptions={{ min: 0, decimals: 2 }}
+                  value={field.value as number}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  title={t("mathExprHint")}
+                />
+              )}
             />
             <Button
               type="button"

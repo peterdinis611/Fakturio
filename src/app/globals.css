@@ -577,3 +577,11 @@
   -webkit-line-clamp: 5;
   overflow: hidden;
 }
+
+.note-markdown > *:first-child {
+  margin-top: 0;
+}
+
+.note-markdown > *:last-child {
+  margin-bottom: 0;
+}

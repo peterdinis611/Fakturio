@@ -136,7 +136,7 @@
     "auditDuplicated": "Duplikace",
     "auditOverdueMarked": "Po splatnosti",
     "auditCreditNoteCreated": "Dobropis",
-    "auditProformaFinalized": "Záloha → faktura",
+    "auditProformaFinalized": "Záloha → daňový doklad",
     "payBankTransfer": "Bankovní převod",
     "payBankTransferHint": "Na účet",
     "payCash": "Hotovost",
@@ -144,7 +144,8 @@
     "payCard": "Karta",
     "payCardHint": "Platební terminál",
     "payOther": "Jiné",
-    "payOtherHint": "Vlastní způsob"
+    "payOtherHint": "Vlastní způsob",
+    "typeAdvanceTaxDocument": "Daňový doklad k zálohové"
   },
   "Search": {
     "title": "Hledání",
@@ -234,7 +235,8 @@
     "newDeliveryNote": "Nový dodací list",
     "newSalesOrder": "Nová objednávka",
     "expenseNewHint": "Přijatý doklad od dodavatele — řada NF / NDL / …",
-    "creditNoteHint": "Dobropis vytvoříš z vystavené faktury."
+    "creditNoteHint": "Dobropis vytvoříš z vystavené faktury.",
+    "AdvanceTaxDocument": "Daňové doklady k zálohové"
   },
   "Invoices": {
     "title": "Faktury",
@@ -273,7 +275,11 @@
     "bulkRemindNone": "Upomínku lze poslat jen u vystavených dokladů nebo po splatnosti.",
     "bulkRemindConfirm": "Poslat e-mail s dokladem pro {count} faktur?",
     "bulkRemindDone": "Odesláno: {sent}. Selhalo: {failed}.",
-    "bulkWorking": "Pracuji…"
+    "bulkWorking": "Pracuji…",
+    "pohodaXmlTitle": "Náhled — Pohoda XML",
+    "pohodaXmlAll": "Stormware Pohoda dataPack — vystavené faktury.",
+    "omegaXmlTitle": "Náhled — Omega XML",
+    "omegaXmlAll": "KROS Omega — vystavené faktury."
   },
   "DataTable": {
     "columns": "Sloupce",
@@ -1117,11 +1123,23 @@
     "empty": "Zatím žádné poznámky",
     "emptyBody": "Přidej první poznámku — zůstane tu po ruce.",
     "pin": "Připnout nahoru",
+    "pinHint": "Připnuté poznámky jsou vždy první.",
     "added": "Poznámka přidána",
     "updated": "Poznámka upravena",
     "deleted": "Poznámka odstraněna",
     "placeholder": "Co si je třeba zapamatovat…",
     "titleLabel": "Název",
+    "bodyLabel": "Text",
+    "formatLabel": "Formát textu",
+    "formatHtml": "Rich text",
+    "formatMarkdown": "Markdown",
+    "markdownPlaceholder": "# Nadpis\n\n**Tučné**, *kurzívně*, seznamy, odkazy…",
+    "markdownHint": "Markdown se uloží jako zdroj a při zobrazení se vyrenderuje (TanStack Markdown).",
+    "markdownView": "Režim Markdown",
+    "markdownWrite": "Psát",
+    "markdownPreview": "Náhled",
+    "markdownEmptyPreview": "Zatím není co zobrazit.",
+    "bodyTooLong": "Text je příliš dlouhý (max. 16 000 znaků).",
     "save": "Uložit",
     "delete": "Smazat",
     "edit": "Upravit"
@@ -1319,7 +1337,17 @@
     "aging1_30": "1–30 dní",
     "aging31_60": "31–60 dní",
     "aging61_90": "61–90 dní",
-    "aging90_plus": "90+ dní"
+    "aging90_plus": "90+ dní",
+    "pohodaXml": "Pohoda XML",
+    "pohodaXmlTitle": "Náhled — Pohoda XML",
+    "pohodaXmlHint": "Stormware Pohoda dataPack — import do Pohody.",
+    "omegaXml": "Omega XML",
+    "omegaXmlTitle": "Náhled — Omega XML",
+    "omegaXmlHint": "KROS Omega — export vystavených faktur.",
+    "edaneKv": "eDane KV",
+    "kontrolnyVykaz": "KV (účetní)",
+    "suhrnnyVykaz": "SV (ESL)",
+    "vatReturnsHint": "eDane KVDPHv25 pro import do eDane; KV/SV jsou pracovní XML pro účetní."
   },
   "Services": {
     "title": "Katalog služeb",
@@ -1339,7 +1367,8 @@
     "save": "Uložit",
     "add": "Přidat",
     "edit": "Upravit",
-    "delete": "Smazat"
+    "delete": "Smazat",
+    "mathExprHint": "Výrazy: 8*12,5 · (100+20)/2 · 2^3 — Enter / blur spočítá."
   },
   "Onboarding": {
     "stepCompany": "Krok 1 · Firma",
@@ -1474,7 +1503,7 @@
     "totalWithVat": "Celkem s DPH",
     "saveDraft": "Uložit koncept",
     "documentType": "Typ dokladu",
-    "seriesHint": "FA · ZF · CP · DL · OB — každá řada má vlastní číslování.",
+    "seriesHint": "FA · ZF · DD · CP · DL · OB — každá série má vlastní číslování.",
     "newCustomer": "Nový",
     "readOnly": "Tuto fakturu nelze upravovat: stav {status}.",
     "requiredSupplier": "Doplň povinná pole — dodavatel, popis a cenu položky.",
@@ -1496,9 +1525,9 @@
     "creditConfirm": "Vytvořit dobropis k faktuře {number}? Položky se zkopírují na nový doklad.",
     "creditFailed": "Dobropis selhal",
     "creditNote": "Dobropis",
-    "finalizeConfirm": "Vystavit daňový doklad ze zálohové {number}?",
-    "finalizeFailed": "Vystavení faktury selhalo",
-    "finalized": "Faktura byla vystavena ze zálohové",
+    "finalizeConfirm": "Vystavit daňový doklad k přijaté platbě ze zálohové {number}?",
+    "finalizeFailed": "Vystavení daňového dokladu selhalo",
+    "finalized": "Daňový doklad k zálohové platbě byl vystaven",
     "taxDocument": "Daňový doklad",
     "deleteFailed": "Smazání selhalo",
     "deleted": "Koncept byl smazán",
@@ -1528,7 +1557,12 @@
     "validationItems": "Přidej alespoň jednu položku",
     "cancelMin": "Důvod zrušení je povinný",
     "cancelMax": "Důvod je příliš dlouhý",
-    "gateBody": "Faktura potřebuje odběratele: vytvoř ho tady a pokračuj ve faktuře."
+    "gateBody": "Faktura potřebuje odběratele: vytvoř ho tady a pokračuj ve faktuře.",
+    "settleConfirm": "Vystavit vyúčtovací fakturu k daňovému dokladu {number}?",
+    "settleFailed": "Vyúčtovací faktura selhala",
+    "settled": "Vyúčtovací faktura byla vystavena",
+    "settleInvoice": "Vyúčtovací FA",
+    "mathExprHint": "Výrazy: 8*12,5 · (100+20)/2 · 2^3 — Enter / blur spočítá."
   },
   "Hotkeys": {
     "lead": "Klikni na zkratku a stiskni novou kombinaci. Escape zruší nahrávání, Backspace zruší přiřazení.",
@@ -1824,7 +1858,8 @@
     "generateNow": "Vygenerovat teď",
     "generated": "Vytvořen koncept {number}",
     "generateFailed": "Generování selhalo",
-    "lastInvoice": "Poslední"
+    "lastInvoice": "Poslední",
+    "mathExprHint": "Výrazy: 8*12,5 · (100+20)/2 · 2^3 — Enter / blur spočítá."
   },
   "XmlViewer": {
     "open": "Náhled XML",
@@ -1863,5 +1898,13 @@
     "openEditorEmpty": "Vložit / upravit CSV",
     "hasData": "{rows} řádků připraveno",
     "changeCsv": "Upravit CSV"
+  },
+  "ExpensesOcr": {
+    "title": "Naskenovat doklad",
+    "hint": "PDF nebo obrázek — OCR navrhne položky (zapněte Ocr:Enabled na API).",
+    "upload": "Nahrát pro OCR",
+    "scanning": "Skenuji…",
+    "parsed": "Rozpoznáno ({engine})",
+    "failed": "OCR selhalo"
   }
 }
