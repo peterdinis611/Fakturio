@@ -189,9 +189,20 @@ async function DocumentsCatalogBody({ flow, searchParams, dataPromise }: Props) 
                 </>
               )}
               {create ? (
-                <InvoiceReadyLink href={create.href} ready={ready}>
-                  {td(create.labelKey)}
-                </InvoiceReadyLink>
+                <>
+                  {flow === "Issued" ? (
+                    <InvoiceReadyLink
+                      href="/invoices/bulk"
+                      ready={ready}
+                      variant="outline"
+                    >
+                      {t("bulkCreate")}
+                    </InvoiceReadyLink>
+                  ) : null}
+                  <InvoiceReadyLink href={create.href} ready={ready}>
+                    {td(create.labelKey)}
+                  </InvoiceReadyLink>
+                </>
               ) : (
                 <p className="max-w-[14rem] text-[12px] text-muted-foreground">
                   {td("creditNoteHint")}

@@ -11,6 +11,7 @@ import { getInvoicePublicLink } from "@/features/invoices/api/public";
 import { PeppolSendButton } from "@/features/integrations/ui/peppol-send-button";
 import { MfEinvoiceSendButton } from "@/features/integrations/ui/mf-einvoice-send-button";
 import { EDeliveryHistory } from "@/features/integrations/ui/e-delivery-history";
+import { getCompanyEInvoice } from "@/features/company/api/company";
 import { getEmailStatus } from "@/features/emails/api/emails";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import { Button } from "@/shared/ui/button";
@@ -172,13 +173,16 @@ export default async function InvoiceDetailPage({
   const locale = (await getLocale()) as AppLocale;
   let invoice;
   let emailConfigured = false;
+  let eInvoiceEnabled = false;
   try {
-    const [loaded, emailStatus] = await Promise.all([
+    const [loaded, emailStatus, eInvoice] = await Promise.all([
       getInvoice(id),
       getEmailStatus().catch(() => null),
+      getCompanyEInvoice().catch(() => null),
     ]);
     invoice = loaded;
     emailConfigured = emailStatus?.configured ?? false;
+    eInvoiceEnabled = eInvoice?.featureEnabled ?? false;
   } catch (e) {
     if (isApiError(e) && e.status === 404) notFound();
     throw e;
@@ -455,12 +459,16 @@ export default async function InvoiceDetailPage({
                   UBL
                 </a>
               </Button>
-              <PeppolSendButton invoiceId={invoice.id} />
-              <MfEinvoiceSendButton invoiceId={invoice.id} test />
-              <MfEinvoiceSendButton invoiceId={invoice.id} />
+              {eInvoiceEnabled ? (
+                <>
+                  <PeppolSendButton invoiceId={invoice.id} />
+                  <MfEinvoiceSendButton invoiceId={invoice.id} test />
+                  <MfEinvoiceSendButton invoiceId={invoice.id} />
+                </>
+              ) : null}
             </div>
           </div>
-          <EDeliveryHistory invoiceId={invoice.id} />
+          {eInvoiceEnabled ? <EDeliveryHistory invoiceId={invoice.id} /> : null}
           <iframe
             title={`PDF ${invoice.number}`}
             src={`/api/pdf/${invoice.id}?disposition=inline`}

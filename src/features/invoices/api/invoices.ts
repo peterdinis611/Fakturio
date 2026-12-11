@@ -7,6 +7,8 @@ import { z } from "zod";
 import { apiFetch } from "@/shared/api/client";
 import { isApiError } from "@/shared/api/errors";
 import type {
+  BulkCreateInvoicesResponse,
+  BulkDeleteInvoicesResponse,
   ConvertDocumentInput,
   CreateInvoiceInput,
   Invoice,
@@ -169,6 +171,67 @@ export const createInvoiceAction = actionClient
     }
   });
 
+const bulkCreateInvoicesSchema = z.object({
+  status: z.enum(["Draft", "Issued"]).default("Draft"),
+  documentType: z
+    .enum(["Invoice", "Proforma", "Quote", "DeliveryNote", "SalesOrder"])
+    .default("Invoice"),
+  flow: z.enum(["Issued", "Received"]).default("Issued"),
+  issueDate: z.string().optional().nullable(),
+  dueDate: z.string().optional().nullable(),
+  currency: z.string().trim().length(3).default("EUR"),
+  notes: z.string().optional().nullable(),
+  rows: z
+    .array(
+      z.object({
+        customerId: z.string().uuid(),
+        description: z.string().trim().min(1).max(500),
+        unit: z.string().trim().min(1).max(20).default("ks"),
+        quantity: z.coerce.number().positive(),
+        unitPrice: z.coerce.number().positive(),
+        vatRate: z.coerce.number().min(0).max(100).optional().nullable(),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+
+export const createBulkInvoicesAction = actionClient
+  .inputSchema(bulkCreateInvoicesSchema)
+  .action(async ({ parsedInput }) => {
+    const invoices: CreateInvoiceInput[] = parsedInput.rows.map((row) => ({
+      customerId: row.customerId,
+      issueDate: parsedInput.issueDate || null,
+      dueDate: parsedInput.dueDate || null,
+      currency: parsedInput.currency,
+      notes: parsedInput.notes || null,
+      status: parsedInput.status,
+      documentType: parsedInput.documentType,
+      flow: parsedInput.flow,
+      items: [
+        {
+          description: row.description,
+          unit: row.unit,
+          quantity: row.quantity,
+          unitPrice: row.unitPrice,
+          vatRate: row.vatRate ?? null,
+        },
+      ],
+    }));
+
+    try {
+      const data = await apiFetch<BulkCreateInvoicesResponse>("/api/invoices/bulk", {
+        method: "POST",
+        body: { invoices },
+      });
+      revalidateInvoices();
+      return data;
+    } catch (error) {
+      if (isApiError(error)) throw new ActionError(error.message);
+      throw error instanceof Error ? error : new ActionError("Hromadné vytvorenie zlyhalo");
+    }
+  });
+
 export const updateInvoiceAction = actionClient
   .inputSchema(updateInvoiceSchema)
   .action(async ({ parsedInput }) => {
@@ -269,6 +332,28 @@ export const deleteInvoiceAction = actionClient
     } catch (error) {
       if (isApiError(error)) throw new ActionError(error.message);
       throw error;
+    }
+  });
+
+const bulkDeleteInvoicesSchema = z.object({
+  ids: z.array(z.string().uuid()).min(1).max(50),
+});
+
+export const deleteBulkInvoicesAction = actionClient
+  .inputSchema(bulkDeleteInvoicesSchema)
+  .action(async ({ parsedInput: { ids } }) => {
+    try {
+      const data = await apiFetch<BulkDeleteInvoicesResponse>(
+        "/api/invoices/bulk-delete",
+        { method: "POST", body: { ids } },
+      );
+      revalidateInvoices();
+      return data;
+    } catch (error) {
+      if (isApiError(error)) throw new ActionError(error.message);
+      throw error instanceof Error
+        ? error
+        : new ActionError("Hromadné zmazanie zlyhalo");
     }
   });
 

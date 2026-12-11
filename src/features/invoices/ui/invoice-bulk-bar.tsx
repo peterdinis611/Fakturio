@@ -4,7 +4,9 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { sendInvoiceEmailAction } from "@/features/emails/api/emails";
+import { deleteBulkInvoicesAction } from "@/features/invoices/api/invoices";
 import type { InvoiceListItem } from "@/shared/api/types";
+import { actionErrorMessage } from "@/shared/lib/action-utils";
 import { toast } from "@/shared/toast";
 import { Button } from "@/shared/ui/button";
 
@@ -43,6 +45,7 @@ export function InvoiceBulkBar({
   const remindable = items.filter(
     (item) => item.status === "Issued" || item.status === "Overdue",
   );
+  const deletable = items.filter((item) => item.status === "Draft");
 
   function downloadPdfs() {
     if (printable.length === 0) {
@@ -124,6 +127,47 @@ export function InvoiceBulkBar({
     });
   }
 
+  function deleteDrafts() {
+    if (deletable.length === 0) {
+      toast.error(t("bulkDeleteNone"));
+      return;
+    }
+    if (deletable.length > 50) {
+      toast.error(t("bulkDeleteMax"));
+      return;
+    }
+    const skipped = items.length - deletable.length;
+    const confirmMessage =
+      skipped > 0
+        ? t("bulkDeleteConfirmSkipped", {
+            count: deletable.length,
+            skipped,
+          })
+        : t("bulkDeleteConfirm", { count: deletable.length });
+    if (!window.confirm(confirmMessage)) {
+      return;
+    }
+    startTransition(async () => {
+      const result = await deleteBulkInvoicesAction({
+        ids: deletable.map((item) => item.id),
+      });
+      if (!result?.data) {
+        toast.error(
+          actionErrorMessage(result ?? {}) ?? t("bulkDeleteFailed"),
+        );
+        return;
+      }
+      toast.success(
+        t("bulkDeleteDone", {
+          deleted: result.data.deleted,
+          failed: result.data.failed,
+        }),
+      );
+      onClear();
+      router.refresh();
+    });
+  }
+
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2 border border-ink/15 bg-raised px-3 py-2">
       <span className="mr-1 text-[13px] font-medium text-ink">
@@ -158,6 +202,16 @@ export function InvoiceBulkBar({
         onClick={sendReminders}
       >
         {pending ? t("bulkWorking") : t("bulkRemind")}
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="h-8 text-destructive hover:text-destructive"
+        disabled={pending}
+        onClick={deleteDrafts}
+      >
+        {t("bulkDelete")}
       </Button>
       <Button
         type="button"

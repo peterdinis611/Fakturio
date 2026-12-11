@@ -174,11 +174,15 @@ const companyEInvoiceSchema = z.object({
   clearPeppolClientSecret: z.boolean().optional(),
 });
 
+export const getCompanyEInvoice = cache(async (): Promise<CompanyEInvoiceSettings> => {
+  return apiFetch<CompanyEInvoiceSettings>("/api/company/einvoice", {
+    next: { tags: ["company"], revalidate: 60 },
+  });
+});
+
 export const getCompanyEInvoiceAction = actionClient.action(async () => {
   try {
-    return await apiFetch<CompanyEInvoiceSettings>("/api/company/einvoice", {
-      cache: "no-store",
-    });
+    return await getCompanyEInvoice();
   } catch (error) {
     if (isApiError(error)) throw ActionError.fromApi(error);
     throw error;

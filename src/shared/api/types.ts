@@ -406,6 +406,35 @@ export type CreateInvoiceInput = {
   items: InvoiceItemInput[];
 };
 
+export type BulkCreateInvoiceResult = {
+  index: number;
+  success: boolean;
+  invoiceId: string | null;
+  number: string | null;
+  error: string | null;
+  errorCode: string | null;
+};
+
+export type BulkCreateInvoicesResponse = {
+  created: number;
+  failed: number;
+  results: BulkCreateInvoiceResult[];
+};
+
+export type BulkDeleteInvoiceResult = {
+  id: string;
+  success: boolean;
+  number: string | null;
+  error: string | null;
+  errorCode: string | null;
+};
+
+export type BulkDeleteInvoicesResponse = {
+  deleted: number;
+  failed: number;
+  results: BulkDeleteInvoiceResult[];
+};
+
 export type InvoiceStatusResponse = {
   id: string;
   number: string;
@@ -784,6 +813,8 @@ export type CompanyEInvoiceSettings = {
   peppolReady: boolean;
   peppolSendConfigured: boolean;
   peppolSendMode: string;
+  featureEnabled: boolean;
+  comingSoonMessage: string;
 };
 
 export type MfEinvoiceKeyPair = {

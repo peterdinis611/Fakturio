@@ -91,6 +91,32 @@ export function EInvoiceSettings() {
     });
   }
 
+  if (!settings) {
+    return (
+      <section className="panel mt-8 space-y-3 px-5 py-4">
+        <h2 className="text-[16px] font-medium text-ink">{t("einvoiceTitle")}</h2>
+        <Spinner size="sm" label={t("einvoiceLoading")} />
+      </section>
+    );
+  }
+
+  if (!settings.featureEnabled) {
+    return (
+      <section className="panel mt-8 space-y-2 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-[16px] font-medium text-ink">{t("einvoiceTitle")}</h2>
+          <span className="rounded-[4px] border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
+            {t("einvoiceComingSoonBadge")}
+          </span>
+        </div>
+        <p className="text-[13px] text-muted-foreground">
+          {settings.comingSoonMessage || t("einvoiceComingSoonBody")}
+        </p>
+        <p className="text-[12px] text-muted-foreground">{t("einvoiceComingSoonHint")}</p>
+      </section>
+    );
+  }
+
   return (
     <section className="panel mt-8 space-y-4 px-5 py-4">
       <div>
@@ -105,21 +131,17 @@ export function EInvoiceSettings() {
         <li>{t("einvoiceStep4")}</li>
       </ol>
 
-      {settings ? (
-        <p className="text-[12px] text-muted-foreground">
-          MF: {settings.mfReady ? t("einvoiceReady") : t("einvoiceNotReady")}
-          {" · "}
-          Peppol ID: {settings.peppolReady ? t("einvoiceReady") : t("einvoiceNotReady")}
-          {" · "}
-          Send:{" "}
-          {settings.peppolSendConfigured
-            ? settings.peppolSendMode
-            : t("einvoicePeppolSendOff")}
-          {settings.hasMfPrivateKey ? ` · ${t("einvoiceHasKey")}` : ""}
-        </p>
-      ) : (
-        <Spinner size="sm" label={t("einvoiceLoading")} />
-      )}
+      <p className="text-[12px] text-muted-foreground">
+        MF: {settings.mfReady ? t("einvoiceReady") : t("einvoiceNotReady")}
+        {" · "}
+        Peppol ID: {settings.peppolReady ? t("einvoiceReady") : t("einvoiceNotReady")}
+        {" · "}
+        Send:{" "}
+        {settings.peppolSendConfigured
+          ? settings.peppolSendMode
+          : t("einvoicePeppolSendOff")}
+        {settings.hasMfPrivateKey ? ` · ${t("einvoiceHasKey")}` : ""}
+      </p>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
