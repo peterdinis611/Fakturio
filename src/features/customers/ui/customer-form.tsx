@@ -74,6 +74,8 @@ function toFormValues(initial?: Customer | null): CustomerFormInput {
     city: initial?.city ?? "",
     postalCode: initial?.postalCode ?? "",
     country: initial?.country ?? "SK",
+    peppolParticipantId: initial?.peppolParticipantId ?? "",
+    isPublicSector: initial?.isPublicSector ?? false,
   };
 }
 
@@ -283,7 +285,15 @@ export function CustomerForm({
                 />
                 <RpvsButton ico={ico} />
                 <ObchodnyVestnikButton ico={ico} />
-                <PeppolButton ico={ico} />
+                <PeppolButton
+                  ico={ico}
+                  onFound={(participantId) =>
+                    setValue("peppolParticipantId", participantId, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                />
                 <EinvoiceLookupButton ico={ico} />
               </>
             ) : null}
@@ -292,7 +302,15 @@ export function CustomerForm({
                 <IsirButton ico={ico} />
                 <AresVrButton ico={ico} />
                 <RegistrSmluvButton ico={ico} />
-                <PeppolButton ico={ico} />
+                <PeppolButton
+                  ico={ico}
+                  onFound={(participantId) =>
+                    setValue("peppolParticipantId", participantId, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                />
                 <CzJusticePdfButton ico={ico} />
               </>
             ) : null}
@@ -326,6 +344,21 @@ export function CustomerForm({
             )}
           />
           <FieldError message={errors.phone?.message} />
+        </div>
+        <div className={fieldClass}>
+          <Label htmlFor="customer-peppol">Peppol Participant ID</Label>
+          <Input
+            id="customer-peppol"
+            placeholder="0245:1234567890"
+            {...register("peppolParticipantId")}
+          />
+          <FieldError message={errors.peppolParticipantId?.message} />
+        </div>
+        <div className={fieldClass}>
+          <label className="flex items-center gap-2 pt-6 text-[13px]">
+            <input type="checkbox" {...register("isPublicSector")} />
+            Verejný sektor (B2G)
+          </label>
         </div>
         <div className={cn(fieldClass, "sm:col-span-2")}>
           <div className="flex items-center justify-between gap-2">

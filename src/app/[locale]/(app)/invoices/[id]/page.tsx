@@ -9,6 +9,8 @@ import { InvoicePublicLink } from "@/features/invoices/ui/invoice-public-link";
 import { listInvoiceAttachments } from "@/features/invoices/api/attachments";
 import { getInvoicePublicLink } from "@/features/invoices/api/public";
 import { PeppolSendButton } from "@/features/integrations/ui/peppol-send-button";
+import { MfEinvoiceSendButton } from "@/features/integrations/ui/mf-einvoice-send-button";
+import { EDeliveryHistory } from "@/features/integrations/ui/e-delivery-history";
 import { getEmailStatus } from "@/features/emails/api/emails";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import { Button } from "@/shared/ui/button";
@@ -448,9 +450,17 @@ export default async function InvoiceDetailPage({
                   ISDOC
                 </a>
               </Button>
+              <Button asChild variant="outline" size="sm">
+                <a href={`/api/ubl/${invoice.id}?disposition=attachment`} download>
+                  UBL
+                </a>
+              </Button>
               <PeppolSendButton invoiceId={invoice.id} />
+              <MfEinvoiceSendButton invoiceId={invoice.id} test />
+              <MfEinvoiceSendButton invoiceId={invoice.id} />
             </div>
           </div>
+          <EDeliveryHistory invoiceId={invoice.id} />
           <iframe
             title={`PDF ${invoice.number}`}
             src={`/api/pdf/${invoice.id}?disposition=inline`}

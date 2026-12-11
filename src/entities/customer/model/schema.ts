@@ -20,6 +20,8 @@ export const customerSchema = z.object({
   city: optionalString,
   postalCode: optionalPostalCode,
   country: countryCode.default("SK"),
+  peppolParticipantId: optionalString,
+  isPublicSector: z.boolean().optional().default(false),
 });
 
 export type CustomerFormValues = z.infer<typeof customerSchema>;

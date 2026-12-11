@@ -3,6 +3,7 @@ import { listCompanies } from "@/features/auth/api/auth";
 import { getCompany } from "@/features/company/api/company";
 import { listCompanyInvites } from "@/features/company/api/invites";
 import { CompanyForm } from "@/features/company/ui/company-form";
+import { EInvoiceSettings } from "@/features/company/ui/einvoice-settings";
 import { TeamInvitesPanel } from "@/features/company/ui/team-invites-panel";
 import { RevokePublicLinksPanel } from "@/features/invoices/ui/revoke-public-links-panel";
 import { Badge } from "@/shared/ui/badge";
@@ -77,6 +78,8 @@ export default async function CompanySettingsPage() {
       </div>
 
       <CompanyForm initial={company} mode="settings" />
+
+      <EInvoiceSettings />
 
       <TeamInvitesPanel initial={invites} canManage={canManageInvites} />
 

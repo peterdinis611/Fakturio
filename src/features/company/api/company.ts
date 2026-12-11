@@ -8,8 +8,10 @@ import { isApiError } from "@/shared/api/errors";
 import type {
   CompanyBank,
   CompanyCompleteness,
+  CompanyEInvoiceSettings,
   CompanySettings,
   CompanySummary,
+  MfEinvoiceKeyPair,
   UpdateCompanyBankInput,
 } from "@/shared/api/types";
 import { z } from "zod";
@@ -160,6 +162,57 @@ export const updateCompanyBankAction = actionClient
       throw error;
     }
   });
+
+const companyEInvoiceSchema = z.object({
+  mfEinvoiceUserId: z.number().int().nullable().optional(),
+  mfEinvoicePrivateKeyPem: z.string().optional(),
+  mfEinvoiceUseDev: z.boolean().optional(),
+  clearMfPrivateKey: z.boolean().optional(),
+  peppolParticipantId: z.string().nullable().optional(),
+  peppolClientId: z.string().nullable().optional(),
+  peppolClientSecret: z.string().optional(),
+  clearPeppolClientSecret: z.boolean().optional(),
+});
+
+export const getCompanyEInvoiceAction = actionClient.action(async () => {
+  try {
+    return await apiFetch<CompanyEInvoiceSettings>("/api/company/einvoice", {
+      cache: "no-store",
+    });
+  } catch (error) {
+    if (isApiError(error)) throw ActionError.fromApi(error);
+    throw error;
+  }
+});
+
+export const updateCompanyEInvoiceAction = actionClient
+  .inputSchema(companyEInvoiceSchema)
+  .action(async ({ parsedInput }) => {
+    try {
+      const data = await apiFetch<CompanyEInvoiceSettings>("/api/company/einvoice", {
+        method: "PUT",
+        body: parsedInput,
+      });
+      revalidateTag("company", "max");
+      revalidatePath("/settings/company");
+      return data;
+    } catch (error) {
+      if (isApiError(error)) throw ActionError.fromApi(error);
+      throw error;
+    }
+  });
+
+export const generateMfEinvoiceKeyAction = actionClient.action(async () => {
+  try {
+    return await apiFetch<MfEinvoiceKeyPair>("/api/company/einvoice/generate-key", {
+      method: "POST",
+      cache: "no-store",
+    });
+  } catch (error) {
+    if (isApiError(error)) throw ActionError.fromApi(error);
+    throw error;
+  }
+});
 
 export async function deleteCompanyLogoAction(): Promise<CompanySettings> {
   try {

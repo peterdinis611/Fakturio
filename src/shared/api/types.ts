@@ -89,6 +89,8 @@ export type Customer = {
   city: string | null;
   postalCode: string | null;
   country: string;
+  peppolParticipantId: string | null;
+  isPublicSector: boolean;
   createdAt: string;
   invoiceCount: number;
 };
@@ -735,6 +737,58 @@ export type PeppolSendResponse = {
   status: string;
   mode: string;
   detail: string;
+};
+
+export type MfEinvoiceSendResponse = {
+  deliveryId: string;
+  messageId: string;
+  invoiceId: string;
+  status: string;
+  externalId: string | null;
+  mode: string;
+  detail: string;
+  isTest: boolean;
+};
+
+export type EDeliveryItem = {
+  id: string;
+  invoiceId: string | null;
+  channel: string;
+  direction: string;
+  status: string;
+  format: string;
+  messageId: string;
+  externalId: string | null;
+  participantId: string | null;
+  isTest: boolean;
+  mode: string | null;
+  detail: string | null;
+  errorMessage: string | null;
+  createdAt: string;
+  updatedAt: string;
+  completedAt: string | null;
+};
+
+export type EDeliveryList = {
+  items: EDeliveryItem[];
+};
+
+export type CompanyEInvoiceSettings = {
+  mfEinvoiceUserId: number | null;
+  hasMfPrivateKey: boolean;
+  mfEinvoiceUseDev: boolean;
+  peppolParticipantId: string | null;
+  peppolClientId: string | null;
+  hasPeppolClientSecret: boolean;
+  mfReady: boolean;
+  peppolReady: boolean;
+  peppolSendConfigured: boolean;
+  peppolSendMode: string;
+};
+
+export type MfEinvoiceKeyPair = {
+  privateKeyPem: string;
+  publicKeyPem: string;
 };
 
 export type AddressNormalize = {

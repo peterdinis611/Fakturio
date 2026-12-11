@@ -24,6 +24,9 @@ import type {
   EmailTypoHint,
   PeppolLookup,
   PeppolSendResponse,
+  MfEinvoiceSendResponse,
+  EDeliveryList,
+  EDeliveryItem,
   BankCodeLookup,
   BankCodeList,
   EuVatRates,
@@ -595,6 +598,62 @@ export const lookupMfEinvoiceAction = actionClient
     } catch (error) {
       if (isApiError(error)) throw new ActionError(error.message || "E-faktúra lookup zlyhal.");
       throw new ActionError("E-faktúra lookup zlyhal.");
+    }
+  });
+
+export const sendMfEinvoiceAction = actionClient
+  .inputSchema(
+    z.object({
+      invoiceId: z.string().uuid(),
+      test: z.boolean().optional(),
+    }),
+  )
+  .action(async ({ parsedInput }) => {
+    try {
+      return await apiFetch<MfEinvoiceSendResponse>("/api/integrations/einvoice/send", {
+        method: "POST",
+        body: {
+          invoiceId: parsedInput.invoiceId,
+          test: parsedInput.test ?? false,
+        },
+        cache: "no-store",
+      });
+    } catch (error) {
+      if (isApiError(error)) {
+        throw new ActionError(error.message || "MF odoslanie zlyhalo.", {
+          status: error.status,
+          code: error.problem.code,
+        });
+      }
+      throw new ActionError("MF odoslanie zlyhalo.");
+    }
+  });
+
+export const listEDeliveriesAction = actionClient
+  .inputSchema(z.object({ invoiceId: z.string().uuid() }))
+  .action(async ({ parsedInput }) => {
+    try {
+      return await apiFetch<EDeliveryList>(
+        `/api/invoices/${parsedInput.invoiceId}/edeliveries`,
+        { cache: "no-store" },
+      );
+    } catch (error) {
+      if (isApiError(error)) throw new ActionError(error.message || "História e-doručení zlyhala.");
+      throw new ActionError("História e-doručení zlyhala.");
+    }
+  });
+
+export const refreshEDeliveryAction = actionClient
+  .inputSchema(z.object({ deliveryId: z.string().uuid() }))
+  .action(async ({ parsedInput }) => {
+    try {
+      return await apiFetch<EDeliveryItem>(
+        `/api/integrations/edeliveries/${parsedInput.deliveryId}/refresh`,
+        { method: "POST", cache: "no-store" },
+      );
+    } catch (error) {
+      if (isApiError(error)) throw new ActionError(error.message || "Obnova stavu zlyhala.");
+      throw new ActionError("Obnova stavu zlyhala.");
     }
   });
 

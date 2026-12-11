@@ -110,18 +110,27 @@ Služby s ApiKey / tokenom (Resend, Brevo, …) zatiaľ nepoužívame. **FIO Ban
 - `GET /api/integrations/vat-rates?country=` — EU TEDB sadzby (VATcomply)
 - `GET /api/integrations/geolocate?ip=` — krajina podľa IP (VATcomply)
 - `GET /api/integrations/einvoice?ico=` — MF SR eInvoice public list
+- `POST /api/integrations/einvoice/send` — MF authenticated UBL submit
+- `POST /api/integrations/einvoice/cancel` — MF storno via credit-note UBL
+- `POST /api/integrations/einvoice/inbox/sync` — sync received MF invoices
+- `POST /api/integrations/edeliveries/{id}/refresh` — refresh delivery status
+- `GET /api/company/einvoice` / `PUT /api/company/einvoice` — MF/Peppol credentials
 - `GET /api/integrations/cz-justice-pdf?ico=` — CZ Justice / OR deep-linky
 - `GET /api/integrations/open-data?q=&country=` — data.gov.sk/cz search
 - `GET /api/integrations/avatar?email=` — Gravatar + Libravatar URL
 - `POST /api/integrations/password-check` — HIBP range (body `{ password }`)
 - `GET|POST /api/payments/import/fio/preview?from=&to=` — náhľad párovania platieb z FIO (vyžaduje token)
 - `GET /api/invoices/{id}/isdoc` — ISDOC 6.0.1 XML export
+- `GET /api/invoices/{id}/ubl` — UBL 2.1 XML export
+- `GET /api/invoices/{id}/ubl/validate` — structural EN16931 / B2G checks
+- `GET /api/invoices/{id}/edeliveries` — e-delivery history
 
 ## E-invoice readiness
 
-- **ISDOC** XML export je v appke; odoslanie cez Peppol/Súkromnú zónu zatiaľ nie.
-- Peppol directory lookup slúži na rýchlu kontrolu, či má partner publikovaný endpoint (soft-fail).
-- Odporúčaný postup pre CZ B2G/B2B: ISDOC + QR (SPD); pre SK: ISDOC + Pay by Square QR na PDF.
+- **ISDOC** + **UBL 2.1** (EN16931 / Peppol BIS) export: `GET /api/invoices/{id}/isdoc|ubl`.
+- **MF SR Súkromná zóna**: `PUT /api/company/einvoice` (User ID + RSA PEM), `POST /api/integrations/einvoice/send` (UBL), `POST …/einvoice/cancel` (dobropis), `POST …/einvoice/inbox/sync`, história `GET /api/invoices/{id}/edeliveries`.
+- **Peppol**: directory lookup + send (UBL) cez `Peppol:AccessPointBaseUrl` (AS4 delegované na AP); `participantId` z zákazníka / requestu.
+- B2G hinty: `Customer.IsPublicSector` + názvová heuristika pri validácii UBL.
 
 ## Banking scaffold
 

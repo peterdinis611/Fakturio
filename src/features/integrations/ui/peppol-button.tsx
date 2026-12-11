@@ -10,9 +10,11 @@ import { Spinner } from "@/shared/ui/spinner";
 
 type Props = {
   ico: string | null | undefined;
+  /** Fills first Peppol participant id when lookup succeeds. */
+  onFound?: (participantId: string) => void;
 };
 
-export function PeppolButton({ ico }: Props) {
+export function PeppolButton({ ico, onFound }: Props) {
   const t = useTranslations("Registry");
   const [pending, startTransition] = useTransition();
   const value = (ico ?? "").replace(/\D/g, "");
@@ -28,6 +30,8 @@ export function PeppolButton({ ico }: Props) {
         toast.error(actionErrorMessage(result ?? {}) ?? t("peppolFailed"));
         return;
       }
+      const first = result.data.participants.find((p) => p.participantId)?.participantId;
+      if (first && onFound) onFound(first);
       toast.success(
         result.data.found
           ? t("peppolFound", { count: result.data.participants.length })
