@@ -9,20 +9,13 @@ import type {
   VatReport,
 } from "@/shared/api/types";
 import { MotionItem } from "@/shared/ui/motion/page-motion";
-import { CashflowTrend } from "@/widgets/dashboard/cashflow-trend";
-import { DashboardCharts } from "@/widgets/dashboard/dashboard-charts";
+import { DashboardWorkspace } from "@/widgets/dashboard/dashboard-workspace";
 import { LedgerLead } from "@/widgets/dashboard/ledger-lead";
 import { OverdueAlert } from "@/widgets/dashboard/overdue-alert";
-import { RecentInvoices } from "@/widgets/dashboard/recent-invoices";
-import { StatusBuckets } from "@/widgets/dashboard/status-buckets";
-import {
-  buildTodayActions,
-  TodayActions,
-} from "@/widgets/dashboard/today-actions";
-import { UpcomingDue } from "@/widgets/dashboard/upcoming-due";
 import type { AppLocale } from "@/i18n/routing";
 
 type Props = {
+  userId: string;
   overview: ReportOverview;
   reminders: InvoiceReminder[];
   drafts: InvoiceListItem[];
@@ -37,6 +30,7 @@ type Props = {
 
 /** Prehľad = sklad widget sekcií (nie monolitiná page). */
 export async function DashboardSections({
+  userId,
   overview,
   reminders,
   drafts,
@@ -77,81 +71,17 @@ export async function DashboardSections({
         />
       </MotionItem>
 
-      <div className="mb-10 grid gap-10 lg:grid-cols-2">
-        <MotionItem>
-          <div data-tour="dashboard-today">
-            <TodayActions
-              title={t("todayTitle")}
-              actions={buildTodayActions({
-                overview,
-                reminders,
-                drafts,
-                locale,
-                t,
-              })}
-            />
-          </div>
-        </MotionItem>
-        <MotionItem>
-          <div data-tour="dashboard-cashflow">
-            <CashflowTrend
-              year={monthly.year}
-              currency={monthly.currency}
-              months={monthly.months}
-              yearPaidTotal={monthly.yearPaidTotal}
-              yearIssuedTotal={monthly.yearIssuedTotal}
-            />
-          </div>
-        </MotionItem>
-      </div>
-
       <MotionItem>
-        <DashboardCharts
+        <DashboardWorkspace
+          userId={userId}
           overview={overview}
+          reminders={reminders}
+          drafts={drafts}
+          recent={recent}
+          monthly={monthly}
           aging={aging}
           topCustomers={topCustomers}
           vat={vat}
-        />
-      </MotionItem>
-
-      <div className="grid gap-10 lg:grid-cols-2">
-        <MotionItem>
-          <StatusBuckets
-            overview={overview}
-            locale={locale}
-            labels={{
-              paid: t("paid"),
-              unpaid: t("unpaid"),
-              drafts: t("draftsTitle"),
-              all: t("all"),
-            }}
-          />
-        </MotionItem>
-        <MotionItem>
-          <UpcomingDue
-            reminders={reminders}
-            locale={locale}
-            t={t}
-            labels={{
-              title: t("upcomingTitle"),
-              empty: t("upcomingEmpty"),
-              emptyHint: t("sectionHint"),
-              link: t("remindersLink"),
-            }}
-          />
-        </MotionItem>
-      </div>
-
-      <MotionItem className="mt-10">
-        <RecentInvoices
-          items={recent}
-          locale={locale}
-          labels={{
-            title: t("recentTitle"),
-            all: t("all"),
-            empty: t("recentEmpty"),
-            emptyHint: t("sectionHint"),
-          }}
         />
       </MotionItem>
     </>

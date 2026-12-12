@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getCurrentUser } from "@/features/auth/api/auth";
 import { getAccessToken, withAccessToken } from "@/shared/auth/session";
 import { getCompanySummary } from "@/features/company/api/company";
 import { InvoiceReadyLink } from "@/features/company/ui/invoice-ready-link";
@@ -83,11 +84,12 @@ export async function DashboardBody({
 }) {
   const t = await getTranslations("Dashboard");
   const locale = (await getLocale()) as AppLocale;
-  const { overview, recent, reminders, monthly, drafts, company, aging, topCustomers, vat } =
-    await dataPromise;
+  const [{ overview, recent, reminders, monthly, drafts, company, aging, topCustomers, vat }, user] =
+    await Promise.all([dataPromise, getCurrentUser()]);
 
   const isEmpty = overview.totalInvoices === 0;
   const ready = company?.isReadyToInvoice ?? false;
+  const userId = user?.id ?? "anonymous";
 
   const finding = isEmpty
     ? t("emptyFinding")
@@ -125,6 +127,7 @@ export async function DashboardBody({
       ) : null}
 
       <DashboardSections
+        userId={userId}
         overview={overview}
         reminders={reminders}
         drafts={drafts}

@@ -128,8 +128,38 @@ export type FxPendingPayment = {
   fxPending: boolean;
 };
 
+export type PaymentLedgerItem = {
+  id: string;
+  invoiceId: string | null;
+  invoiceNumber: string | null;
+  amount: number;
+  currency: string;
+  paidAt: string;
+  variableSymbol: string | null;
+  counterparty: string | null;
+  note: string | null;
+  source: string;
+  unallocated: boolean;
+  createdAt: string;
+  fxPending: boolean;
+};
+
 export async function listFxPending() {
   return apiFetch<FxPendingPayment[]>("/api/payments/fx-pending");
+}
+
+export async function listPaymentLedger(params?: {
+  from?: string;
+  to?: string;
+  source?: string;
+}) {
+  return apiFetch<PaymentLedgerItem[]>("/api/payments/ledger", {
+    searchParams: {
+      from: params?.from,
+      to: params?.to,
+      source: params?.source,
+    },
+  });
 }
 
 export const refreshFxAction = actionClient

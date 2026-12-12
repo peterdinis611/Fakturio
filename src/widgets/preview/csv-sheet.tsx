@@ -16,10 +16,12 @@ function looksNumeric(value: string) {
 
 export function useCsvTable(text: string, maxRows = DEFAULT_MAX_ROWS): CsvTable {
   return useMemo(() => {
-    if (!text.trim()) return { headers: [], rows: [] };
+    if (!text.trim()) return { headers: [], rows: [], delimiter: ";" };
     return parseCsv(text, maxRows);
   }, [text, maxRows]);
 }
+
+export type CsvCellMark = "error" | "warning";
 
 type CsvSheetProps = {
   table: CsvTable;
@@ -28,6 +30,14 @@ type CsvSheetProps = {
   maxHeight?: string;
   className?: string;
   emptyLabel?: string;
+  /** Optional column role labels shown under header titles. */
+  columnHints?: (string | null)[];
+  /** Map of `row:col` → mark for validation highlighting. */
+  cellMarks?: Map<string, CsvCellMark>;
+  /** When set, cells become editable inputs (non-virtualized for focus safety). */
+  editable?: boolean;
+  onCellChange?: (rowIndex: number, colIndex: number, value: string) => void;
+  onHeaderChange?: (colIndex: number, value: string) => void;
 };
 
 /**
@@ -39,6 +49,11 @@ export function CsvSheet({
   maxHeight = "min(42vh, 360px)",
   className,
   emptyLabel,
+  columnHints,
+  cellMarks,
+  editable = false,
+  onCellChange,
+  onHeaderChange,
 }: CsvSheetProps) {
   const t = useTranslations("CsvViewer");
   const colCount = Math.max(table.headers.length, 1);
@@ -53,7 +68,117 @@ export function CsvSheet({
     );
   }
 
-  const columns = `2.75rem repeat(${colCount}, minmax(6.5rem, 1fr))`;
+  const columns = `2.75rem repeat(${colCount}, minmax(7rem, 1fr))`;
+
+  function markClass(rowIndex: number, colIndex: number) {
+    const mark = cellMarks?.get(`${rowIndex}:${colIndex}`);
+    if (mark === "error") {
+      return "bg-negative/10 ring-1 ring-inset ring-negative/40";
+    }
+    if (mark === "warning") {
+      return "bg-signal/10 ring-1 ring-inset ring-signal/35";
+    }
+    return null;
+  }
+
+  const headerRow = (
+    <div
+      className="sticky top-0 z-10 grid border-b border-rule bg-raised/80 backdrop-blur-[2px]"
+      style={{ gridTemplateColumns: columns }}
+    >
+      <div
+        className="border-r border-rule/70 px-2 py-2.5 text-center font-mono text-[10px] tracking-wide text-faint uppercase"
+        aria-hidden
+      >
+        #
+      </div>
+      {table.headers.map((h, i) => (
+        <div
+          key={`h-${i}`}
+          className={cn(
+            "border-r border-rule/50 px-2 py-2 last:border-r-0",
+            "text-[11px] font-medium tracking-[0.04em] text-muted-foreground uppercase",
+          )}
+        >
+          {editable && onHeaderChange ? (
+            <input
+              value={h}
+              onChange={(e) => onHeaderChange(i, e.target.value)}
+              className="w-full min-w-0 rounded-[3px] border border-transparent bg-transparent px-1 py-0.5 font-mono text-[11px] uppercase text-muted-foreground outline-none hover:border-border focus:border-ink focus:bg-surface"
+              aria-label={t("col", { n: i + 1 })}
+            />
+          ) : (
+            <span className="block truncate px-1" title={h || t("col", { n: i + 1 })}>
+              {h || t("col", { n: i + 1 })}
+            </span>
+          )}
+          {columnHints?.[i] ? (
+            <span className="mt-0.5 block truncate px-1 text-[9px] font-normal normal-case tracking-normal text-faint">
+              {columnHints[i]}
+            </span>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+
+  function renderRow(row: string[], index: number) {
+    return (
+      <div
+        className={cn(
+          "grid border-b border-rule/60 transition-colors last:border-b-0",
+          !editable && "hover:bg-ink/[0.03] dark:hover:bg-ink/[0.06]",
+          index % 2 === 1 && "bg-raised/25",
+        )}
+        style={{ gridTemplateColumns: columns }}
+      >
+        <div className="border-r border-rule/70 px-2 py-1.5 text-center font-mono text-[10px] text-faint tabular-nums">
+          {index + 1}
+        </div>
+        {table.headers.map((_, ci) => {
+          const cell = row[ci] ?? "";
+          const numeric = looksNumeric(cell);
+          const mark = markClass(index, ci);
+          if (editable && onCellChange) {
+            return (
+              <div
+                key={ci}
+                className={cn(
+                  "border-r border-rule/40 last:border-r-0",
+                  mark,
+                )}
+              >
+                <input
+                  value={cell}
+                  onChange={(e) => onCellChange(index, ci, e.target.value)}
+                  className={cn(
+                    "h-full w-full min-w-0 bg-transparent px-2.5 py-1.5 font-mono text-[12px] text-ink outline-none",
+                    "focus:bg-surface focus:ring-1 focus:ring-inset focus:ring-ink/20",
+                    numeric && "text-right tabular-nums",
+                  )}
+                  aria-invalid={Boolean(mark)}
+                />
+              </div>
+            );
+          }
+          return (
+            <div
+              key={ci}
+              className={cn(
+                "max-w-[16rem] truncate border-r border-rule/40 px-3 py-1.5 last:border-r-0",
+                "font-mono text-[12px] text-ink",
+                numeric && "text-right tabular-nums",
+                mark,
+              )}
+              title={cell}
+            >
+              {cell || <span className="text-faint/70">·</span>}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -64,71 +189,26 @@ export function CsvSheet({
     >
       <div className="overflow-x-auto">
         <div className="min-w-max">
-          <div
-            className="sticky top-0 z-10 grid border-b border-rule bg-raised/80 backdrop-blur-[2px]"
-            style={{ gridTemplateColumns: columns }}
-          >
-            <div
-              className="border-r border-rule/70 px-2 py-2.5 text-center font-mono text-[10px] tracking-wide text-faint uppercase"
-              aria-hidden
-            >
-              #
-            </div>
-            {table.headers.map((h, i) => (
-              <div
-                key={`${h}-${i}`}
-                className={cn(
-                  "border-r border-rule/50 px-3 py-2.5 last:border-r-0",
-                  "text-[11px] font-medium tracking-[0.04em] text-muted-foreground uppercase",
-                )}
-                title={h || t("col", { n: i + 1 })}
-              >
-                <span className="block truncate">
-                  {h || t("col", { n: i + 1 })}
-                </span>
-              </div>
-            ))}
-          </div>
+          {headerRow}
 
-          <VirtualList
-            items={table.rows}
-            estimateSize={34}
-            maxHeight={maxHeight}
-            getItemKey={(_, i) => i}
-            renderItem={(row, index) => (
-              <div
-                className={cn(
-                  "grid border-b border-rule/60 transition-colors last:border-b-0",
-                  "hover:bg-ink/[0.03] dark:hover:bg-ink/[0.06]",
-                  index % 2 === 1 && "bg-raised/25",
-                )}
-                style={{ gridTemplateColumns: columns }}
-              >
-                <div className="border-r border-rule/70 px-2 py-1.5 text-center font-mono text-[10px] text-faint tabular-nums">
-                  {index + 1}
-                </div>
-                {table.headers.map((_, ci) => {
-                  const cell = row[ci] ?? "";
-                  const numeric = looksNumeric(cell);
-                  return (
-                    <div
-                      key={ci}
-                      className={cn(
-                        "max-w-[16rem] truncate border-r border-rule/40 px-3 py-1.5 last:border-r-0",
-                        "font-mono text-[12px] text-ink",
-                        numeric && "text-right tabular-nums",
-                      )}
-                      title={cell}
-                    >
-                      {cell || (
-                        <span className="text-faint/70">·</span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          />
+          {editable ? (
+            <div
+              className="overflow-y-auto"
+              style={{ maxHeight }}
+            >
+              {table.rows.map((row, index) => (
+                <div key={index}>{renderRow(row, index)}</div>
+              ))}
+            </div>
+          ) : (
+            <VirtualList
+              items={table.rows}
+              estimateSize={34}
+              maxHeight={maxHeight}
+              getItemKey={(_, i) => i}
+              renderItem={(row, index) => renderRow(row, index)}
+            />
+          )}
         </div>
       </div>
 

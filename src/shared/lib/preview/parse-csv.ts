@@ -3,6 +3,7 @@
 export type CsvTable = {
   headers: string[];
   rows: string[][];
+  delimiter: ";" | ",";
 };
 
 function detectDelimiter(sample: string): ";" | "," {
@@ -10,6 +11,33 @@ function detectDelimiter(sample: string): ";" | "," {
   const semis = (line.match(/;/g) ?? []).length;
   const commas = (line.match(/,/g) ?? []).length;
   return semis >= commas ? ";" : ",";
+}
+
+function escapeCell(value: string, delimiter: string): string {
+  if (
+    value.includes('"') ||
+    value.includes(delimiter) ||
+    value.includes("\n") ||
+    value.includes("\r")
+  ) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+/** Serialize a table back to CSV text (preserves delimiter). */
+export function serializeCsv(
+  headers: string[],
+  rows: string[][],
+  delimiter: ";" | "," = ";",
+): string {
+  const lines = [
+    headers.map((h) => escapeCell(h, delimiter)).join(delimiter),
+    ...rows.map((row) =>
+      row.map((cell) => escapeCell(cell ?? "", delimiter)).join(delimiter),
+    ),
+  ];
+  return lines.join("\n");
 }
 
 function parseLine(line: string, delimiter: string): string[] {
@@ -47,7 +75,7 @@ export function stripBom(text: string) {
 export function parseCsv(text: string, maxRows = 200): CsvTable {
   const raw = stripBom(text).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
   const lines = raw.split("\n").filter((l) => l.length > 0);
-  if (lines.length === 0) return { headers: [], rows: [] };
+  if (lines.length === 0) return { headers: [], rows: [], delimiter: ";" };
 
   const delimiter = detectDelimiter(lines[0] ?? "");
   const headers = parseLine(lines[0] ?? "", delimiter);
@@ -55,5 +83,5 @@ export function parseCsv(text: string, maxRows = 200): CsvTable {
     .slice(1, maxRows + 1)
     .map((l) => parseLine(l, delimiter));
 
-  return { headers, rows };
+  return { headers, rows, delimiter };
 }
