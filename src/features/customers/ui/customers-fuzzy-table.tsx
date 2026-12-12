@@ -17,6 +17,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { CreateCustomerDialog } from "@/features/customers/ui/create-customer-dialog";
+import { CustomerCompanyDialog } from "@/features/customers/ui/customer-company-dialog";
 import { useFuzzySearch } from "@/shared/hooks/use-fuzzy-search";
 import { fuzzyKeys } from "@/shared/lib/fuzzy-search";
 import { emptyDash } from "@/shared/lib/format";
@@ -59,6 +60,7 @@ export function CustomersFuzzyTable({
   ]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [companyCustomer, setCompanyCustomer] = useState<Customer | null>(null);
 
   const fuzzyItems = useFuzzySearch(items, query, {
     keys: fuzzyKeys.customer,
@@ -94,11 +96,25 @@ export function CustomersFuzzyTable({
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title={t("colIco")} />
         ),
-        cell: ({ row }) => (
-          <span className="data-num text-[13px]">
-            {emptyDash(row.original.ico)}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const ico = row.original.ico?.trim();
+          if (!ico) {
+            return (
+              <span className="data-num text-[13px] text-muted-foreground">
+                —
+              </span>
+            );
+          }
+          return (
+            <button
+              type="button"
+              className="data-num text-[13px] font-medium text-ink underline decoration-ink/25 underline-offset-2 transition hover:decoration-ink"
+              onClick={() => setCompanyCustomer(row.original)}
+            >
+              {ico}
+            </button>
+          );
+        },
         filterFn: (row, id, value: string) => {
           if (!value?.trim()) return true;
           return String(row.getValue(id) ?? "")
@@ -314,6 +330,14 @@ export function CustomersFuzzyTable({
           </div>
         </div>
       )}
+
+      <CustomerCompanyDialog
+        customer={companyCustomer}
+        open={companyCustomer != null}
+        onOpenChange={(next) => {
+          if (!next) setCompanyCustomer(null);
+        }}
+      />
     </>
   );
 }
