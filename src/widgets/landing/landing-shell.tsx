@@ -41,7 +41,10 @@ import {
   LandingCashflowCard,
   LandingPreview,
 } from "@/widgets/landing/landing-preview";
+import { LandingChristmasFx } from "@/widgets/landing/landing-christmas-fx";
+import { LandingChristmasToggle } from "@/widgets/landing/landing-christmas-toggle";
 import { LandingThemeToggle } from "@/widgets/landing/landing-theme-toggle";
+import { useChristmasMode } from "@/widgets/landing/use-christmas-mode";
 import { BrandLockup } from "@/shared/brand/brand-lockup";
 import { BrandMark } from "@/shared/brand/brand-mark";
 import { LocaleSwitcher } from "@/shared/i18n/ui/locale-switcher";
@@ -111,6 +114,7 @@ function ParallaxFloat({
 export function LandingShell({ year }: { year: number }) {
   const t = useTranslations("Landing");
   const tc = useTranslations("Common");
+  const christmas = useChristmasMode();
 
   const navLinks = useMemo(
     () =>
@@ -326,10 +330,12 @@ export function LandingShell({ year }: { year: number }) {
   };
 
   return (
-    <div className="landing">
+    <div className={`landing${christmas.enabled ? " is-christmas" : ""}`}>
       <Link href="/#uvod" className="landing-skip">
         {t("skip")}
       </Link>
+
+      {christmas.enabled ? <LandingChristmasFx /> : null}
 
       <motion.div
         className="landing-progress"
@@ -361,6 +367,11 @@ export function LandingShell({ year }: { year: number }) {
 
         <div className="landing-top-right">
           <LocaleSwitcher align="end" className="landing-locale" />
+          <LandingChristmasToggle
+            enabled={christmas.enabled}
+            mounted={christmas.mounted}
+            onToggle={christmas.toggle}
+          />
           <LandingThemeToggle />
           <LandingNavActions />
           <button
@@ -427,7 +438,7 @@ export function LandingShell({ year }: { year: number }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08, duration: 0.4 }}
           >
-            {t("eyebrow")}
+            {christmas.enabled ? t("christmasEyebrow") : t("eyebrow")}
           </motion.p>
           <h1>
             <span className="landing-hero-line">{t("heroTitle1")}</span>{" "}

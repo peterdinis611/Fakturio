@@ -28,6 +28,14 @@ export function expensesExportHref(params?: {
   return withRange("/api/exports/expenses", params);
 }
 
+export function customersExportHref() {
+  return "/api/exports/customers";
+}
+
+export function customersPdfExportHref() {
+  return "/api/exports/customers-pdf";
+}
+
 export function vatExportHref(params?: { from?: string; to?: string }) {
   return withRange("/api/exports/vat", params);
 }

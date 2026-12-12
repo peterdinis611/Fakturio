@@ -118,6 +118,7 @@ export {
   Shield,
   ShieldAlert,
   ShieldCheck,
+  Snowflake,
   SquareCode,
   Strikethrough,
   Subscript,

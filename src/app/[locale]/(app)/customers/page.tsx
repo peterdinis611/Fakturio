@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { listCustomers } from "@/features/customers/api/customers";
 import { CreateCustomerDialog } from "@/features/customers/ui/create-customer-dialog";
+import { CustomersExportButton } from "@/features/customers/ui/customers-export-button";
 import { CustomersFuzzyTable } from "@/features/customers/ui/customers-fuzzy-table";
 import { DocumentsAreaNav } from "@/features/invoices/ui/documents-area-nav";
 import { PageHeader } from "@/widgets/app-shell/page-header";
@@ -39,7 +40,12 @@ async function CustomersBody({
       <PageHeader
         title={t("title")}
         description={t("description", { count: data.totalCount })}
-        actions={<CreateCustomerDialog />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <CustomersExportButton />
+            <CreateCustomerDialog />
+          </div>
+        }
       />
 
       <CustomersFuzzyTable
