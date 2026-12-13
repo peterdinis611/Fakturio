@@ -5,6 +5,7 @@ import {
   Building2,
   CalendarClock,
   Keyboard,
+  Mail,
   Palette,
 } from "@/shared/icons";
 import { useTranslations } from "next-intl";
@@ -19,6 +20,16 @@ const tabs = [
     labelKey: "navNotifications",
     icon: Bell,
   },
+  {
+    href: "/settings/email-templates",
+    labelKey: "navEmailTemplates",
+    icon: Mail,
+  },
+  {
+    href: "/settings/email-templates",
+    labelKey: "navEmailTemplates",
+    icon: Mail,
+  },
   { href: "/settings/shortcuts", labelKey: "navShortcuts", icon: Keyboard },
   { href: "/settings/jobs", labelKey: "navAutomation", icon: CalendarClock },
 ] as const;
@@ -30,7 +41,7 @@ export function SettingsNav() {
   return (
     <nav
       aria-label={t("navAria")}
-      className="mb-6 grid grid-cols-2 gap-1 rounded-[6px] border border-border bg-raised/35 p-1 sm:grid-cols-3 lg:grid-cols-5"
+      className="mb-6 grid grid-cols-2 gap-1 rounded-[6px] border border-border bg-raised/35 p-1 sm:grid-cols-3 lg:grid-cols-6"
     >
       {tabs.map((tab) => {
         const active =

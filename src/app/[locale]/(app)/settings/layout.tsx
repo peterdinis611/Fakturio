@@ -20,7 +20,7 @@ export default async function SettingsLayout({
   const t = await getTranslations("Settings");
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div className="mx-auto w-full max-w-5xl">
       <PageHeader title={t("title")} description={t("description")} />
       <SettingsNav />
       {children}
